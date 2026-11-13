@@ -1,0 +1,983 @@
+{
+  "info": {
+    "_postman_id": "70637dc5-d448-41c3-a4df-5373f97b43a0",
+    "name": "NBank",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "11574377"
+  },
+  "item": [
+    {
+      "name": "Positive Tests",
+      "item": [
+        {
+          "name": "Token Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.response.headers.get(\"Authorization\");\r\npm.environment.set(\"tokenAdmin\", token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"username\": \"admin\",\r\n    \"password\": \"admin\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{url}}/api/v1/auth/login",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.response.headers.get(\"Authorization\");\r\npm.environment.set(\"tokenUser\", token);\r\n\r\npm.test(\"Status test\", function () {\r\n    pm.response.to.have.status(201);\r\n});\r\n"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Генерация случайного имени\r\nconst randomName = \"User_1.-_\" + Math.random().toString(36).substring(2, 8);\r\n\r\n// Генерация случайного пароля\r\nconst randomPassword = Math.random().toString(36).slice(2, 7) + \"A1!\";\r\n\r\n// Сохранение в Environment\r\npm.environment.set(\"username\", randomName);\r\npm.environment.set(\"password\", randomPassword);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "oauth2",
+              "oauth2": [
+                {
+                  "key": "headerPrefix",
+                  "value": "",
+                  "type": "string"
+                },
+                {
+                  "key": "tokenType",
+                  "value": "",
+                  "type": "string"
+                },
+                {
+                  "key": "addTokenTo",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"username\": \"{{username}}\",\r\n  \"password\": \"{{password}}\",\r\n  \"role\": \"USER\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{url}}/api/v1/admin/users",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "users"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"Authorization header exists\", function () {\r\n    pm.expect(pm.response.headers.get(\"Authorization\")).to.not.be.null;\r\n});\r\n\r\nconst response = pm.response.json();\r\n\r\npm.test(\"Username matches environment variable\", function () {\r\n    pm.expect(response.username).to.eql(pm.environment.get(\"username\"));\r\n});\r\n\r\npm.test(\"Role is USER\", function () {\r\n    pm.expect(response.role).to.eql(\"USER\");\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"username\": \"{{username}}\",\r\n    \"password\": \"{{password}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{url}}/api/v1/auth/login",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Account",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.response.headers.get(\"Authorization\");\r\npm.environment.set(\"token\", token);\r\n\r\nconst response = pm.response.json();\r\n\r\npm.collectionVariables.set(\"accountId\", response.id);\r\npm.collectionVariables.set(\"accountNumber\", response.accountNumber);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "oauth2",
+              "oauth2": [
+                {
+                  "key": "headerPrefix",
+                  "value": "",
+                  "type": "string"
+                },
+                {
+                  "key": "addTokenTo",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/api/v1/accounts",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "accounts"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Users",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const response = pm.response.json();\r\n\r\npm.test(\"Status code is 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"User exists\", function () {\r\n    pm.expect(response).to.be.an(\"array\").that.is.not.empty;\r\n});\r\n\r\nconst user = response[0];\r\n\r\npm.test(\"Username matches environment variable\", function () {\r\n    pm.expect(user.username).to.eql(pm.environment.get(\"username\"));\r\n});\r\n\r\npm.test(\"Password is not empty\", function () {\r\n    pm.expect(user.password).to.be.a(\"string\").and.not.empty;\r\n});\r\n\r\npm.test(\"User role is USER\", function () {\r\n    pm.expect(user.role).to.eql(\"USER\");\r\n});\r\n\r\npm.test(\"User has a non-empty account\", function () {\r\n    pm.expect(user.accounts).to.be.an(\"array\").that.is.not.empty;\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "oauth2",
+              "oauth2": [
+                {
+                  "key": "headerPrefix",
+                  "value": "",
+                  "type": "string"
+                },
+                {
+                  "key": "addTokenTo",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/api/v1/admin/users",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "users"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get User Profile",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const response = pm.response.json();\r\n\r\npm.test(\"Status code is 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"User ID is correct\", function () {\r\n    pm.expect(response.id).to.eql(1);\r\n});\r\n\r\npm.test(\"Username matches environment variable\", function () {\r\n    pm.expect(response.username).to.eql(pm.environment.get(\"username\"));\r\n});\r\n\r\npm.test(\"Password is not empty\", function () {\r\n    pm.expect(response.password).to.be.a(\"string\").and.not.empty;\r\n});\r\n\r\npm.test(\"Name is null\", function () {\r\n    pm.expect(response.name).to.be.null;\r\n});\r\n\r\npm.test(\"Role is USER\", function () {\r\n    pm.expect(response.role).to.eql(\"USER\");\r\n});\r\n\r\npm.test(\"User has at least one account\", function () {\r\n    pm.expect(response.accounts).to.be.an(\"array\").that.is.not.empty;\r\n});\r\n\r\npm.test(\"Account ID matches collection variable\", function () {\r\n    pm.expect(response.accounts[0].id).to.eql(\r\n        Number(pm.collectionVariables.get(\"accountId\"))\r\n    );\r\n});\r\n\r\npm.test(\"Account number matches collection variable\", function () {\r\n    pm.expect(response.accounts[0].accountNumber).to.eql(\r\n        pm.collectionVariables.get(\"accountNumber\")\r\n    );\r\n});\r\n\r\npm.test(\"Account balance is zero\", function () {\r\n    pm.expect(response.accounts[0].balance).to.eql(0);\r\n});\r\n\r\npm.test(\"Account has no transactions\", function () {\r\n    pm.expect(response.accounts[0].transactions).to.be.an(\"array\").that.is.empty;\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "oauth2",
+              "oauth2": [
+                {
+                  "key": "headerPrefix",
+                  "value": "",
+                  "type": "string"
+                },
+                {
+                  "key": "addTokenTo",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/api/v1/customer/profile",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "customer",
+                "profile"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get User Account",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const response = pm.response.json();\r\n\r\npm.test(\"Status code is 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "oauth2",
+              "oauth2": [
+                {
+                  "key": "headerPrefix",
+                  "value": "",
+                  "type": "string"
+                },
+                {
+                  "key": "addTokenTo",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/api/v1/customer/accounts",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "customer",
+                "accounts"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Negative Tests",
+      "item": [
+        {
+          "name": "CreateUser",
+          "item": [
+            {
+              "name": "Name",
+              "item": [
+                {
+                  "name": "Name With 3 spaces",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "const response = pm.response.json();\r\n\r\npm.test(\"Status code is 400\", function () {\r\n    pm.response.to.have.status(400);\r\n});\r\n\r\npm.test(\"Username validation errors are correct\", function () {\r\n    pm.expect(response).to.have.property(\"username\");\r\n\r\n    pm.expect(response.username).to.be.an(\"array\").that.includes(\r\n        \"Username cannot be blank\"\r\n    );\r\n\r\n    pm.expect(response.username).to.include(\r\n        \"Username must contain only letters, digits, dashes, underscores, and dots\"\r\n    );\r\n\r\n    pm.expect(response.username).to.have.lengthOf(2);\r\n});"
+                        ]
+                      }
+                    },
+                    {
+                      "listen": "prerequest",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "// Генерация случайного имени\r\nconst randomName = \"User_1.-_\" + Math.random().toString(36).substring(2, 8);\r\n\r\n// Генерация случайного пароля\r\nconst randomPassword = Math.random().toString(36).slice(2, 7) + \"A1!\";\r\n\r\n// Сохранение в Environment\r\npm.collectionVariables.set(\"usernameForNegativeCase\", randomName);\r\npm.collectionVariables.set(\"passwordForNegativeCase\", randomPassword);"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\r\n  \"username\": \"   \",\r\n  \"password\": \"{{passwordForNegativeCase}}\",\r\n  \"role\": \"USER\"\r\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{url}}/api/v1/admin/users",
+                      "host": [
+                        "{{url}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "admin",
+                        "users"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "EmptyName",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "const response = pm.response.json();\r\n\r\npm.test(\"Status code is 400\", function () {\r\n    pm.response.to.have.status(400);\r\n});\r\n\r\npm.test(\"Username validation errors are correct\", function () {\r\n    pm.expect(response).to.have.property(\"username\");\r\n\r\n    pm.expect(response.username).to.be.an(\"array\").that.includes(\r\n        \"Username cannot be blank\"\r\n    );\r\n\r\n    pm.expect(response.username).to.include(\r\n        \"Username must be between 3 and 15 characters\"\r\n    );\r\n\r\n    pm.expect(response.username).to.include(\r\n        \"Username must contain only letters, digits, dashes, underscores, and dots\"\r\n    );\r\n\r\n    pm.expect(response.username).to.have.lengthOf(3);\r\n});"
+                        ]
+                      }
+                    },
+                    {
+                      "listen": "prerequest",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "// Генерация случайного имени\r\nconst randomName = \"User_1.-_\" + Math.random().toString(36).substring(2, 8);\r\n\r\n// Генерация случайного пароля\r\nconst randomPassword = Math.random().toString(36).slice(2, 7) + \"A1!\";\r\n\r\n// Сохранение в Environment\r\npm.collectionVariables.set(\"usernameForNegativeCase\", randomName);\r\npm.collectionVariables.set(\"passwordForNegativeCase\", randomPassword);"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\r\n  \"username\": \"\",\r\n  \"password\": \"{{passwordForNegativeCase}}\",\r\n  \"role\": \"USER\"\r\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{url}}/api/v1/admin/users",
+                      "host": [
+                        "{{url}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "admin",
+                        "users"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "Name With 2 symbols",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "const response = pm.response.json();\r\n\r\npm.test(\"Status code is 400\", function () {\r\n    pm.response.to.have.status(400);\r\n});\r\n\r\npm.test(\"Username validation errors are correct\", function () {\r\n    pm.expect(response).to.have.property(\"username\");\r\n\r\n    pm.expect(response.username).to.include(\r\n        \"Username must be between 3 and 15 characters\"\r\n    );\r\n\r\n    pm.expect(response.username).to.have.lengthOf(1);\r\n});"
+                        ]
+                      }
+                    },
+                    {
+                      "listen": "prerequest",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "// Генерация случайного имени\r\nconst randomName = \"User_1.-_\" + Math.random().toString(36).substring(2, 8);\r\n\r\n// Генерация случайного пароля\r\nconst randomPassword = Math.random().toString(36).slice(2, 7) + \"A1!\";\r\n\r\n// Сохранение в Environment\r\npm.collectionVariables.set(\"usernameForNegativeCase\", randomName);\r\npm.collectionVariables.set(\"passwordForNegativeCase\", randomPassword);"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\r\n  \"username\": \"ab\",\r\n  \"password\": \"{{passwordForNegativeCase}}\",\r\n  \"role\": \"USER\"\r\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{url}}/api/v1/admin/users",
+                      "host": [
+                        "{{url}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "admin",
+                        "users"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "Name With 16 symbols",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "const response = pm.response.json();\r\n\r\npm.test(\"Status code is 400\", function () {\r\n    pm.response.to.have.status(400);\r\n});\r\n\r\npm.test(\"Username validation errors are correct\", function () {\r\n    pm.expect(response).to.have.property(\"username\");\r\n\r\n    pm.expect(response.username).to.include(\r\n        \"Username must be between 3 and 15 characters\"\r\n    );\r\n\r\n    pm.expect(response.username).to.have.lengthOf(1);\r\n});"
+                        ]
+                      }
+                    },
+                    {
+                      "listen": "prerequest",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "// Генерация случайного имени\r\nconst randomName = \"User_1.-_\" + Math.random().toString(36).substring(2, 8);\r\n\r\n// Генерация случайного пароля\r\nconst randomPassword = Math.random().toString(36).slice(2, 7) + \"A1!\";\r\n\r\n// Сохранение в Environment\r\npm.collectionVariables.set(\"usernameForNegativeCase\", randomName);\r\npm.collectionVariables.set(\"passwordForNegativeCase\", randomPassword);"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\r\n  \"username\": \"123456789abcdefg\",\r\n  \"password\": \"{{passwordForNegativeCase}}\",\r\n  \"role\": \"USER\"\r\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{url}}/api/v1/admin/users",
+                      "host": [
+                        "{{url}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "admin",
+                        "users"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "Name With spec character",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "const response = pm.response.json();\r\n\r\npm.test(\"Status code is 400\", function () {\r\n    pm.response.to.have.status(400);\r\n});\r\n\r\npm.test(\"Username validation errors are correct\", function () {\r\n    pm.expect(response).to.have.property(\"username\");\r\n\r\n    pm.expect(response.username).to.include(\r\n        \"Username must contain only letters, digits, dashes, underscores, and dots\"\r\n    );\r\n\r\n    pm.expect(response.username).to.have.lengthOf(1);\r\n});"
+                        ]
+                      }
+                    },
+                    {
+                      "listen": "prerequest",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "// Генерация случайного имени\r\nconst randomName = \"User_1.-_\" + Math.random().toString(36).substring(2, 8);\r\n\r\n// Генерация случайного пароля\r\nconst randomPassword = Math.random().toString(36).slice(2, 7) + \"A1!\";\r\n\r\n// Сохранение в Environment\r\npm.collectionVariables.set(\"usernameForNegativeCase\", randomName);\r\npm.collectionVariables.set(\"passwordForNegativeCase\", randomPassword);"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\r\n  \"username\": \"abc%\",\r\n  \"password\": \"{{passwordForNegativeCase}}\",\r\n  \"role\": \"USER\"\r\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{url}}/api/v1/admin/users",
+                      "host": [
+                        "{{url}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "admin",
+                        "users"
+                      ]
+                    }
+                  },
+                  "response": []
+                }
+              ]
+            },
+            {
+              "name": "Password",
+              "item": [
+                {
+                  "name": "EmptyPassword",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "const response = pm.response.json();\r\n\r\npm.test(\"Status code is 400\", function () {\r\n    pm.response.to.have.status(400);\r\n});\r\n\r\npm.test(\"Password validation errors are correct\", function () {\r\n    pm.expect(response).to.have.property(\"password\");\r\n\r\n    pm.expect(response.password).to.be.an(\"array\").that.includes(\r\n        \"Password cannot be blank\"\r\n    );\r\n\r\n    pm.expect(response.password).to.include(\r\n        \"Password must contain at least one digit, one lower case, one upper case, one special character, no spaces, and be at least 8 characters long\"\r\n    );\r\n\r\n    pm.expect(response.password).to.have.lengthOf(2);\r\n});"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\r\n  \"username\": \"{{usernameForNegativeCase}}\",\r\n  \"password\": \"\",\r\n  \"role\": \"USER\"\r\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{url}}/api/v1/admin/users",
+                      "host": [
+                        "{{url}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "admin",
+                        "users"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "Password With 7 symbols",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "const response = pm.response.json();\r\n\r\npm.test(\"Status code is 400\", function () {\r\n    pm.response.to.have.status(400);\r\n});\r\n\r\npm.test(\"Password validation errors are correct\", function () {\r\n    pm.expect(response).to.have.property(\"password\");\r\n\r\n    pm.expect(response.password).to.include(\r\n        \"Password must contain at least one digit, one lower case, one upper case, one special character, no spaces, and be at least 8 characters long\"\r\n    );\r\n\r\n    pm.expect(response.password).to.have.lengthOf(1);\r\n});"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\r\n  \"username\": \"{{usernameForNegativeCase}}\",\r\n  \"password\": \"1aA%123\",\r\n  \"role\": \"USER\"\r\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{url}}/api/v1/admin/users",
+                      "host": [
+                        "{{url}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "admin",
+                        "users"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "Password Without Upper case",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "const response = pm.response.json();\r\n\r\npm.test(\"Status code is 400\", function () {\r\n    pm.response.to.have.status(400);\r\n});\r\n\r\npm.test(\"Password validation errors are correct\", function () {\r\n    pm.expect(response).to.have.property(\"password\");\r\n\r\n    pm.expect(response.password).to.include(\r\n        \"Password must contain at least one digit, one lower case, one upper case, one special character, no spaces, and be at least 8 characters long\"\r\n    );\r\n\r\n    pm.expect(response.password).to.have.lengthOf(1);\r\n});"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\r\n  \"username\": \"{{usernameForNegativeCase}}\",\r\n  \"password\": \"1aa%123a\",\r\n  \"role\": \"USER\"\r\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{url}}/api/v1/admin/users",
+                      "host": [
+                        "{{url}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "admin",
+                        "users"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "Password Without Lower case",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "const response = pm.response.json();\r\n\r\npm.test(\"Status code is 400\", function () {\r\n    pm.response.to.have.status(400);\r\n});\r\n\r\npm.test(\"Password validation errors are correct\", function () {\r\n    pm.expect(response).to.have.property(\"password\");\r\n\r\n    pm.expect(response.password).to.include(\r\n        \"Password must contain at least one digit, one lower case, one upper case, one special character, no spaces, and be at least 8 characters long\"\r\n    );\r\n\r\n    pm.expect(response.password).to.have.lengthOf(1);\r\n});"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\r\n  \"username\": \"{{usernameForNegativeCase}}\",\r\n  \"password\": \"1AA%1231\",\r\n  \"role\": \"USER\"\r\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{url}}/api/v1/admin/users",
+                      "host": [
+                        "{{url}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "admin",
+                        "users"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "Password Without digit",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "const response = pm.response.json();\r\n\r\npm.test(\"Status code is 400\", function () {\r\n    pm.response.to.have.status(400);\r\n});\r\n\r\npm.test(\"Password validation errors are correct\", function () {\r\n    pm.expect(response).to.have.property(\"password\");\r\n\r\n    pm.expect(response.password).to.include(\r\n        \"Password must contain at least one digit, one lower case, one upper case, one special character, no spaces, and be at least 8 characters long\"\r\n    );\r\n\r\n    pm.expect(response.password).to.have.lengthOf(1);\r\n});"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\r\n  \"username\": \"{{usernameForNegativeCase}}\",\r\n  \"password\": \"xAaA%hgA\",\r\n  \"role\": \"USER\"\r\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{url}}/api/v1/admin/users",
+                      "host": [
+                        "{{url}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "admin",
+                        "users"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "Password Without spec character",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "const response = pm.response.json();\r\n\r\npm.test(\"Status code is 400\", function () {\r\n    pm.response.to.have.status(400);\r\n});\r\n\r\npm.test(\"Password validation errors are correct\", function () {\r\n    pm.expect(response).to.have.property(\"password\");\r\n\r\n    pm.expect(response.password).to.include(\r\n        \"Password must contain at least one digit, one lower case, one upper case, one special character, no spaces, and be at least 8 characters long\"\r\n    );\r\n\r\n    pm.expect(response.password).to.have.lengthOf(1);\r\n});"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\r\n  \"username\": \"{{usernameForNegativeCase}}\",\r\n  \"password\": \"AaAs1hgA\",\r\n  \"role\": \"USER\"\r\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{url}}/api/v1/admin/users",
+                      "host": [
+                        "{{url}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "admin",
+                        "users"
+                      ]
+                    }
+                  },
+                  "response": []
+                }
+              ]
+            },
+            {
+              "name": "Create User already exists",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"username\": \"{{username}}\",\r\n  \"password\": \"{{password}}\",\r\n  \"role\": \"USER\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{url}}/api/v1/admin/users",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "users"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Create User with wrong role",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"username\": \"{{username}}\",\r\n  \"password\": \"{{password}}\",\r\n  \"role\": \"user\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{url}}/api/v1/admin/users",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "users"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ],
+          "auth": {
+            "type": "oauth2",
+            "oauth2": [
+              {
+                "key": "addTokenTo",
+                "value": "header",
+                "type": "string"
+              },
+              {
+                "key": "headerPrefix",
+                "value": "",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Token Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.response.headers.get(\"Authorization\");\r\npm.environment.set(\"tokenAdmin\", token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"username\": \"admin\",\r\n    \"password\": \"admin\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{url}}/api/v1/auth/login",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "accountId",
+      "value": ""
+    },
+    {
+      "key": "accountNumber",
+      "value": ""
+    },
+    {
+      "key": "usernameForNegativeCase",
+      "value": ""
+    },
+    {
+      "key": "passwordForNegativeCase",
+      "value": ""
+    }
+  ]
+}
