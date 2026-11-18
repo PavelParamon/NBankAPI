@@ -8,11 +8,13 @@ import requests.HttpRequest;
 import requests.endpoints.Endpoints;
 import requests.interfaces.CrudInterface;
 
+import java.util.Map;
+
 import static io.restassured.RestAssured.given;
 
-public class CrudRequesterAsResponse extends HttpRequest implements CrudInterface{
-    public CrudRequesterAsResponse(RequestSpecification requestSpecification, ResponseSpecification responseSpecification, Endpoints endpoint) {
-        super(requestSpecification, responseSpecification, endpoint);
+public class CrudRequesterAsResponse extends HttpRequest implements CrudInterface {
+    public CrudRequesterAsResponse(Endpoints endpoint, RequestSpecification requestSpecification, ResponseSpecification responseSpecification) {
+        super(endpoint, requestSpecification, responseSpecification);
     }
 
     @Override
@@ -47,12 +49,35 @@ public class CrudRequesterAsResponse extends HttpRequest implements CrudInterfac
     }
 
     @Override
-    public ValidatableResponse update(BaseModel model) {
-        return null;
+    public ValidatableResponse get(Map<String, String> pathParams) {
+        return given()
+                .spec(requestSpecification)
+                .pathParams(pathParams)
+                .get(endpoint.getUrl())
+                .then()
+                .assertThat()
+                .spec(responseSpecification);
     }
 
     @Override
-    public ValidatableResponse create(BaseModel model) {
-        return null;
+    public ValidatableResponse update(BaseModel model) {
+        return given()
+                .spec(requestSpecification)
+                .body(model)
+                .put(endpoint.getUrl())
+                .then()
+                .assertThat()
+                .spec(responseSpecification);
+    }
+
+    @Override
+    public ValidatableResponse delete(Map<String, String> pathParams) {
+        return given()
+                .spec(requestSpecification)
+                .pathParams(pathParams)
+                .delete(endpoint.getUrl())
+                .then()
+                .assertThat()
+                .spec(responseSpecification);
     }
 }

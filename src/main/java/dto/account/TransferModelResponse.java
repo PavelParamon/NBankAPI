@@ -1,4 +1,4 @@
-package dto.response;
+package dto.account;
 
 import dto.BaseModel;
 import lombok.AllArgsConstructor;
@@ -10,7 +10,9 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-public class LoginUserResponse extends BaseModel {
-    String role;
-    String username;
+public class TransferModelResponse extends BaseModel {
+    String message;
+    long senderAccountId;
+    long receiverAccountId;
+    float amount;
 }

@@ -9,7 +9,7 @@ public abstract class HttpRequest {
     protected ResponseSpecification responseSpecification;
     protected Endpoints endpoint;
 
-    public HttpRequest(RequestSpecification requestSpecification, ResponseSpecification responseSpecification, Endpoints endpoint) {
+    public HttpRequest(Endpoints endpoint, RequestSpecification requestSpecification, ResponseSpecification responseSpecification) {
         this.requestSpecification = requestSpecification;
         this.responseSpecification = responseSpecification;
         this.endpoint = endpoint;

@@ -1,87 +1,172 @@
+
 package assertions.comparsion;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
+import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 public class ModelComparisonConfigLoader {
 
-    private final Map<String, ComparisonRule> rules = new HashMap<>();
+    private final Map<String, List<ComparisonRule>> rules = new HashMap<>();
 
     public ModelComparisonConfigLoader(String configFile) {
-        try (InputStream input = getClass().getClassLoader().getResourceAsStream(configFile)) {
+        try (InputStream input =
+                     getClass().getClassLoader().getResourceAsStream(configFile)) {
+
             if (input == null) {
-                throw new IllegalArgumentException("Config file not found: " + configFile);
+                throw new IllegalArgumentException(
+                        "Config file not found: " + configFile
+                );
             }
-            Properties props = new Properties();
-            props.load(input);
-            for (String key : props.stringPropertyNames()) {
-                String[] target = props.getProperty(key).split(":");
-                if (target.length != 2) continue;
 
-                String responseClassName = target[0].trim();
-                List<String> fields = Arrays.asList(target[1].split(","));
+            try (BufferedReader reader = new BufferedReader(
+                    new InputStreamReader(input, StandardCharsets.UTF_8))) {
 
-                rules.put(key.trim(), new ComparisonRule(responseClassName, fields));
+                String line;
+
+                while ((line = reader.readLine()) != null) {
+                    line = line.trim();
+
+                    if (line.isEmpty() || line.startsWith("#")) {
+                        continue;
+                    }
+
+                    String[] target = line.split("=", 2);
+
+                    if (target.length != 2) {
+                        throw new IllegalArgumentException(
+                                "Invalid comparison rule: " + line
+                        );
+                    }
+
+                    String actualClassName = target[0].trim();
+                    String[] ruleParts = target[1].split(":", 2);
+
+                    if (ruleParts.length != 2) {
+                        throw new IllegalArgumentException(
+                                "Invalid comparison rule: " + line
+                        );
+                    }
+
+                    String expectedClassName = ruleParts[0].trim();
+
+                    List<String> mappings = Arrays.asList(
+                            ruleParts[1].split(",")
+                    );
+
+                    ComparisonRule rule = new ComparisonRule(
+                            expectedClassName,
+                            mappings
+                    );
+
+                    rules.computeIfAbsent(
+                            actualClassName,
+                            key -> new ArrayList<>()
+                    ).add(rule);
+                }
             }
+
         } catch (IOException e) {
-            throw new RuntimeException("Failed to load DTO comparison config", e);
+            throw new RuntimeException(
+                    "Failed to load DTO comparison config", e
+            );
         }
     }
 
-    public ComparisonRule getRuleFor(Class<?> requestClass) {
-        return rules.get(requestClass.getSimpleName());
+    public ComparisonRule getRuleFor(
+            Class<?> actualClass,
+            Class<?> expectedClass
+    ) {
+        String actualClassName = actualClass.getSimpleName();
+        String expectedClassName = expectedClass.getSimpleName();
+
+        return rules.getOrDefault(
+                        actualClassName,
+                        Collections.emptyList()
+                )
+                .stream()
+                .filter(rule -> rule.getExpectedClassSimpleName()
+                        .equals(expectedClassName))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Comparison rule not found for actual class "
+                                + actualClassName
+                                + " and expected class "
+                                + expectedClassName
+                ));
+    }
+
+    private static FieldMapping parseFieldMapping(String mapping) {
+        String[] parts = mapping.trim().split("\\s+");
+
+        if (parts.length != 2 && parts.length != 3) {
+            throw new IllegalArgumentException(
+                    "Invalid field mapping: " + mapping
+            );
+        }
+
+        String actualField = parts[0];
+
+        ComparisonOperator operator;
+
+        try {
+            operator = ComparisonOperator.valueOf(parts[1]);
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException(
+                    "Unknown comparison operator: " + parts[1], e
+            );
+        }
+
+        if (parts.length == 2) {
+            if (!operator.isUnary()) {
+                throw new IllegalArgumentException(
+                        "Operator " + operator
+                                + " requires an expected field: " + mapping
+                );
+            }
+
+            return new FieldMapping(actualField, null, operator);
+        }
+
+        if (operator.isUnary()) {
+            throw new IllegalArgumentException(
+                    "Operator " + operator
+                            + " does not accept an expected field: " + mapping
+            );
+        }
+
+        return new FieldMapping(
+                actualField,
+                parts[2],
+                operator
+        );
     }
 
     public static class ComparisonRule {
 
-        private final String responseClassSimpleName;
+        private final String expectedClassSimpleName;
         private final List<FieldMapping> fieldMappings;
 
-        public ComparisonRule(String responseClassSimpleName, List<String> fieldPairs) {
-            this.responseClassSimpleName = responseClassSimpleName;
+        public ComparisonRule(
+                String expectedClassSimpleName,
+                List<String> mappings
+        ) {
+            this.expectedClassSimpleName = expectedClassSimpleName;
             this.fieldMappings = new ArrayList<>();
 
-            for (String pair : fieldPairs) {
-
-                String operator;
-
-                if (pair.contains("!=")) {
-                    operator = "!=";
-                } else if (pair.contains("=")) {
-                    operator = "=";
-                } else {
-                    throw new IllegalArgumentException(
-                            "Invalid field mapping: " + pair
-                    );
-                }
-
-                String[] parts = pair.split(
-                        operator.equals("!=") ? "!=" : "=",
-                        2
-                );
-
-                String requestField = parts[0].trim();
-                String responseField = parts[1].trim();
-
-                ComparisonOperator comparisonOperator =
-                        operator.equals("!=")
-                                ? ComparisonOperator.NOT_EQUALS
-                                : ComparisonOperator.EQUALS;
-
-                fieldMappings.add(new FieldMapping(
-                        requestField,
-                        responseField,
-                        comparisonOperator
-                ));
+            for (String mapping : mappings) {
+                fieldMappings.add(parseFieldMapping(mapping));
             }
         }
 
-        public String getResponseClassSimpleName() {
-            return responseClassSimpleName;
+        public String getExpectedClassSimpleName() {
+            return expectedClassSimpleName;
         }
 
         public List<FieldMapping> getFieldMappings() {
@@ -92,11 +177,8 @@ public class ModelComparisonConfigLoader {
     @Getter
     @AllArgsConstructor
     public static class FieldMapping {
-        private final String requestField;
-        private final String responseField;
+        private final String actualField;
+        private final String expectedField;
         private final ComparisonOperator operator;
     }
 }
-
-
-

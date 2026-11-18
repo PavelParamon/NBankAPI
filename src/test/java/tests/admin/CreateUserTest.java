@@ -1,26 +1,43 @@
-package tests;
+package tests.admin;
 
-import assertions.ModelsAssert;
-import dto.request.CreateUserRequest;
-import dto.response.CreateUserResponse;
+import dto.admin.CreateUserRequest;
+import dto.admin.CreateUserResponse;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInfo;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import requests.requesters.CrudRequesterAsResponse;
+import tests.BaseTest;
 import utils.RandomModelGenerator;
 
+import static assertions.ModelsAssert.assertThatModels;
 import static requests.endpoints.Endpoints.CREATE_USER;
 import static specs.RequestSpecs.adminSpec;
 import static specs.ResponseSpecs.badRequestSpec;
 import static steps.AdminSteps.createUser;
+import static steps.AdminSteps.deleteUsersById;
 
 public class CreateUserTest extends BaseTest {
+
+    private CreateUserResponse createUserResponse;
+
+    @AfterEach
+    void afterEach(TestInfo testInfo) {
+        String methodName = testInfo.getTestMethod()
+                .orElseThrow()
+                .getName();
+
+        if (!methodName.equals("negativeCreateUserTest")) {
+            deleteUsersById(createUserResponse.getId());
+        }
+    }
 
     @Test
     public void createUserTest() {
         CreateUserRequest createUserRequest = RandomModelGenerator.generate(CreateUserRequest.class);
-        CreateUserResponse createUserResponse = createUser(createUserRequest);
-        ModelsAssert.assertThatModels(createUserRequest, createUserResponse).compare();
+        createUserResponse = createUser(createUserRequest);
+        assertThatModels(createUserRequest, createUserResponse).isEqual();
     }
 
     @ParameterizedTest
@@ -32,15 +49,15 @@ public class CreateUserTest extends BaseTest {
                 .role(role)
                 .build();
 
-        new CrudRequesterAsResponse(adminSpec(), badRequestSpec(keyError, errorMessage), CREATE_USER)
+        new CrudRequesterAsResponse(CREATE_USER, adminSpec(), badRequestSpec(keyError, errorMessage))
                 .post(createUserRequest);
     }
 
     @Test
     public void createDuplicateUserTest() {
         CreateUserRequest createUserRequest = RandomModelGenerator.generate(CreateUserRequest.class);
-        createUser(createUserRequest);
-        new CrudRequesterAsResponse(adminSpec(), badRequestSpec("Error: Username '%s' already exists.".formatted(createUserRequest.getUsername())), CREATE_USER)
+        createUserResponse = createUser(createUserRequest);
+        new CrudRequesterAsResponse(CREATE_USER, adminSpec(), badRequestSpec("Error: Username '%s' already exists.".formatted(createUserRequest.getUsername())))
                 .post(createUserRequest);
     }
 }

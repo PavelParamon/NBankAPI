@@ -38,4 +38,26 @@ public class ResponseSpecs {
                 .expectBody(Matchers.containsString(error))
                 .build();
     }
+
+    public static ResponseSpecification unAuthSpec(String errorKey, String errorMessage) {
+        return defaultResponseBuilder()
+                .expectStatusCode(HttpStatus.SC_UNAUTHORIZED)
+                .expectBody(errorKey, Matchers.equalTo(errorMessage))
+                .build();
+    }
+
+    public static ResponseSpecification forbiddenSpec(String errorMessage) {
+        return defaultResponseBuilder()
+                .expectStatusCode(HttpStatus.SC_FORBIDDEN)
+                .expectBody(Matchers.containsString(errorMessage))
+                .build();
+    }
+
+    public static ResponseSpecification notFoundSpec(String error) {
+        return defaultResponseBuilder()
+                .expectStatusCode(HttpStatus.SC_NOT_FOUND)
+                .expectBody(Matchers.containsString(error))
+                .build();
+    }
+
 }

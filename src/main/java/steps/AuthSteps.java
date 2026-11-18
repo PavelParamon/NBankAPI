@@ -1,21 +1,29 @@
 package steps;
 
-import dto.request.CreateUserRequest;
-import dto.request.LoginUserRequest;
-import dto.response.CreateUserResponse;
-import dto.response.LoginUserResponse;
+import dto.login.LoginUserRequest;
+import dto.login.LoginUserResponse;
+import dto.admin.CreateUserRequest;
 import requests.requesters.CrudRequesterAsModel;
+import requests.requesters.CrudRequesterAsResponse;
+import specs.UserContext;
 
-import static requests.endpoints.Endpoints.CREATE_USER;
 import static requests.endpoints.Endpoints.LOGIN;
-import static specs.RequestSpecs.adminSpec;
 import static specs.RequestSpecs.unauthSpec;
-import static specs.ResponseSpecs.createdSpec;
 import static specs.ResponseSpecs.successSpec;
 
-public class AuthSteps {
+public abstract class AuthSteps {
     public static LoginUserResponse login(LoginUserRequest request) {
-        return new CrudRequesterAsModel<LoginUserResponse>(unauthSpec(), successSpec(), LOGIN)
+        return new CrudRequesterAsModel<LoginUserResponse>(LOGIN, unauthSpec(), successSpec())
                 .post(request);
+    }
+
+    public static void login(CreateUserRequest request) {
+        LoginUserRequest loginUserRequest = LoginUserRequest.builder()
+                .username(request.getUsername())
+                .password(request.getPassword())
+                .build();
+
+        UserContext.setToken(new CrudRequesterAsResponse(LOGIN, unauthSpec(), successSpec())
+                .post(loginUserRequest).extract().header("Authorization"));
     }
 }

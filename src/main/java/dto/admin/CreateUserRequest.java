@@ -1,23 +1,21 @@
-package dto.response;
+package dto.admin;
 
+import annotations.GeneratingRule;
 import dto.BaseModel;
-import dto.models.AccountModel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.util.List;
-
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-public class CreateUserResponse extends BaseModel {
-    private long id;
+public class CreateUserRequest extends BaseModel {
+    @GeneratingRule(regexp = "^[A-Za-z0-9]{3,15}$")
     private String username;
+    @GeneratingRule(regexp = "^[A-Z]{3}[a-z]{4}[0-9]{3}[$%&]{2}$")
     private String password;
-    private String name;
+    @GeneratingRule(regexp = "^USER$")
     private String role;
-    private List<AccountModel> accounts;
 }
