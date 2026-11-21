@@ -1,6 +1,7 @@
 package api.dto.admin;
 
 import api.annotations.GeneratingRule;
+import api.configs.Config;
 import api.dto.BaseModel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -18,4 +19,11 @@ public class CreateUserRequest extends BaseModel {
     private String password;
     @GeneratingRule(regexp = "^USER$")
     private String role;
+
+    public static CreateUserRequest getAdminUser(){
+        return CreateUserRequest.builder()
+                .username(Config.getProperty("admin.username"))
+                .password(Config.getProperty("admin.password"))
+                .build();
+    }
 }

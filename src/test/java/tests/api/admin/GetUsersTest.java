@@ -23,7 +23,7 @@ import static steps.AccountsSteps.createAccount;
 import static steps.AccountsSteps.depositAccount;
 import static steps.AdminSteps.*;
 import static api.assertions.AccountAssert.assertTransactionAccount;
-import static api.assertions.CommonAssert.assertHasSize;
+import static common.CommonAssert.assertHasSize;
 import static api.assertions.ConstantsAsserts.CHECK_COUNT;
 import static api.assertions.ModelsAssert.assertThatModels;
 import static api.dto.account.TypeTransaction.DEPOSIT;

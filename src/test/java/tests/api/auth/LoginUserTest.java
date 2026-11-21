@@ -12,7 +12,7 @@ import api.requests.requesters.CrudRequesterAsResponse;
 import tests.api.BaseTest;
 import api.utils.RandomModelGenerator;
 
-import static api.assertions.CommonAssert.assertIsEqualTo;
+import static common.CommonAssert.assertIsEqualTo;
 import static api.assertions.ConstantsAsserts.CHECK_FIELD;
 import static api.assertions.ModelsAssert.assertThatModels;
 import static api.requests.endpoints.Endpoints.LOGIN;
