@@ -1,39 +1,39 @@
 package tests.api.customer;
 
-import dto.account.AccountModel;
-import dto.account.TransactionModel;
-import dto.account.customer.ProfileModel;
-import dto.account.customer.ProfileUpdateRequest;
-import dto.account.customer.ProfileUpdateResponse;
-import dto.account.expected.ExpectedTransaction;
-import dto.admin.CreateUserRequest;
-import dto.admin.CreateUserResponse;
+import api.dto.account.AccountModel;
+import api.dto.account.TransactionModel;
+import api.dto.account.customer.ProfileModel;
+import api.dto.account.customer.ProfileUpdateRequest;
+import api.dto.account.customer.ProfileUpdateResponse;
+import api.dto.account.expected.ExpectedTransaction;
+import api.dto.admin.CreateUserRequest;
+import api.dto.admin.CreateUserResponse;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
-import requests.requesters.CrudRequesterAsResponse;
+import api.requests.requesters.CrudRequesterAsResponse;
 import tests.api.BaseTest;
-import utils.RandomModelGenerator;
+import api.utils.RandomModelGenerator;
 
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
 
-import static assertions.AccountAssert.assertTransactionAccount;
-import static assertions.CommonAssert.*;
-import static assertions.ConstantsAsserts.*;
-import static assertions.ModelsAssert.assertThatModels;
-import static dto.account.TypeTransaction.DEPOSIT;
-import static requests.endpoints.Endpoints.UPD_PROFILE;
-import static specs.RequestSpecs.userSpec;
-import static specs.ResponseSpecs.badRequestSpec;
-import static steps.AccountsSteps.createAccount;
-import static steps.AccountsSteps.depositAccount;
-import static steps.AdminSteps.createUser;
-import static steps.AdminSteps.deleteUsersById;
-import static steps.CustomerSteps.getProfile;
-import static steps.CustomerSteps.updateProfile;
+import static api.assertions.AccountAssert.assertTransactionAccount;
+import static api.assertions.CommonAssert.*;
+import static api.assertions.ConstantsAsserts.*;
+import static api.assertions.ModelsAssert.assertThatModels;
+import static api.dto.account.TypeTransaction.DEPOSIT;
+import static api.requests.endpoints.Endpoints.UPD_PROFILE;
+import static api.specs.RequestSpecs.userSpec;
+import static api.specs.ResponseSpecs.badRequestSpec;
+import static api.steps.AccountsSteps.createAccount;
+import static api.steps.AccountsSteps.depositAccount;
+import static api.steps.AdminSteps.createUser;
+import static api.steps.AdminSteps.deleteUsersById;
+import static api.steps.CustomerSteps.getProfile;
+import static api.steps.CustomerSteps.updateProfile;
 
 public class ProfileTest extends BaseTest {
 
@@ -110,7 +110,7 @@ public class ProfileTest extends BaseTest {
     }
 
     @ParameterizedTest
-    @MethodSource("testData.CustomerTestData#methodSourceForNegativeSetNameCustomer")
+    @MethodSource("api.testData.CustomerTestData#methodSourceForNegativeSetNameCustomer")
     public void negativeSetNameCustomerTest(String newName, String error) {
         CreateUserRequest createUserRequest = RandomModelGenerator.generate(CreateUserRequest.class);
         createUserResponse = createUser(createUserRequest);

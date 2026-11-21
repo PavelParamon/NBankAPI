@@ -1,33 +1,33 @@
 package tests.api.account;
 
-import dto.account.AccountModel;
-import dto.account.TransactionModel;
-import dto.account.TransferModelRequest;
-import dto.account.TransferModelResponse;
-import dto.account.expected.ExpectedTransaction;
-import dto.admin.CreateUserRequest;
-import dto.admin.CreateUserResponse;
+import api.dto.account.AccountModel;
+import api.dto.account.TransactionModel;
+import api.dto.account.TransferModelRequest;
+import api.dto.account.TransferModelResponse;
+import api.dto.account.expected.ExpectedTransaction;
+import api.dto.admin.CreateUserRequest;
+import api.dto.admin.CreateUserResponse;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInfo;
-import requests.requesters.CrudRequesterAsResponse;
+import api.requests.requesters.CrudRequesterAsResponse;
 import tests.api.BaseTest;
-import utils.RandomModelGenerator;
+import api.utils.RandomModelGenerator;
 
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
 
-import static assertions.AccountAssert.assertTransactionAccount;
-import static assertions.AccountAssert.assertTransferToAccount;
-import static dto.account.TypeTransaction.*;
-import static requests.endpoints.Endpoints.TRANSACTIONS;
-import static specs.RequestSpecs.userSpec;
-import static specs.ResponseSpecs.forbiddenSpec;
-import static steps.AccountsSteps.*;
-import static steps.AdminSteps.createUser;
-import static steps.AdminSteps.deleteUsersById;
+import static api.assertions.AccountAssert.assertTransactionAccount;
+import static api.assertions.AccountAssert.assertTransferToAccount;
+import static api.dto.account.TypeTransaction.*;
+import static api.requests.endpoints.Endpoints.TRANSACTIONS;
+import static api.specs.RequestSpecs.userSpec;
+import static api.specs.ResponseSpecs.forbiddenSpec;
+import static api.steps.AccountsSteps.*;
+import static api.steps.AdminSteps.createUser;
+import static api.steps.AdminSteps.deleteUsersById;
 
 public class TransactionsAccountTest extends BaseTest {
 

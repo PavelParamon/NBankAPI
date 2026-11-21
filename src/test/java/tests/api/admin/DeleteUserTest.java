@@ -1,24 +1,24 @@
 package tests.api.admin;
 
-import dto.admin.CreateUserRequest;
-import dto.admin.CreateUserResponse;
+import api.dto.admin.CreateUserRequest;
+import api.dto.admin.CreateUserResponse;
 import io.restassured.response.ValidatableResponse;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import requests.requesters.CrudRequesterAsResponse;
+import api.requests.requesters.CrudRequesterAsResponse;
 import tests.api.BaseTest;
-import utils.RandomModelGenerator;
+import api.utils.RandomModelGenerator;
 
 import java.util.Map;
 
-import static assertions.CommonAssert.assertResponseBodyIsEqual;
-import static assertions.ModelsAssert.assertThatModels;
-import static requests.endpoints.Endpoints.DELETE_USER;
-import static specs.RequestSpecs.adminSpec;
-import static specs.ResponseSpecs.notFoundSpec;
-import static steps.AdminSteps.createUser;
-import static steps.AdminSteps.deleteUsersById;
+import static api.assertions.CommonAssert.assertResponseBodyIsEqual;
+import static api.assertions.ModelsAssert.assertThatModels;
+import static api.requests.endpoints.Endpoints.DELETE_USER;
+import static api.specs.RequestSpecs.adminSpec;
+import static api.specs.ResponseSpecs.notFoundSpec;
+import static api.steps.AdminSteps.createUser;
+import static api.steps.AdminSteps.deleteUsersById;
 
 public class DeleteUserTest extends BaseTest {
     @Test

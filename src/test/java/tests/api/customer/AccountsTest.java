@@ -1,30 +1,30 @@
 package tests.api.customer;
 
-import dto.account.AccountModel;
-import dto.account.TransactionModel;
-import dto.account.expected.ExpectedAccount;
-import dto.account.expected.ExpectedTransaction;
-import dto.admin.CreateUserRequest;
-import dto.admin.CreateUserResponse;
+import api.dto.account.AccountModel;
+import api.dto.account.TransactionModel;
+import api.dto.account.expected.ExpectedAccount;
+import api.dto.account.expected.ExpectedTransaction;
+import api.dto.admin.CreateUserRequest;
+import api.dto.admin.CreateUserResponse;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import tests.api.BaseTest;
-import utils.RandomModelGenerator;
+import api.utils.RandomModelGenerator;
 
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
 
-import static assertions.AccountAssert.assertAccount;
-import static assertions.AccountAssert.assertTransactionAccount;
-import static assertions.CommonAssert.assertHasSize;
-import static assertions.ConstantsAsserts.CHECK_COUNT;
-import static dto.account.TypeTransaction.DEPOSIT;
-import static steps.AccountsSteps.createAccount;
-import static steps.AccountsSteps.depositAccount;
-import static steps.AdminSteps.createUser;
-import static steps.AdminSteps.deleteUsersById;
-import static steps.CustomerSteps.getAllAccounts;
+import static api.assertions.AccountAssert.assertAccount;
+import static api.assertions.AccountAssert.assertTransactionAccount;
+import static api.assertions.CommonAssert.assertHasSize;
+import static api.assertions.ConstantsAsserts.CHECK_COUNT;
+import static api.dto.account.TypeTransaction.DEPOSIT;
+import static api.steps.AccountsSteps.createAccount;
+import static api.steps.AccountsSteps.depositAccount;
+import static api.steps.AdminSteps.createUser;
+import static api.steps.AdminSteps.deleteUsersById;
+import static api.steps.CustomerSteps.getAllAccounts;
 
 public class AccountsTest extends BaseTest {
 
