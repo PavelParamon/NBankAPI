@@ -1,14 +1,14 @@
 package tests.api.admin;
 
-import dto.account.AccountModel;
-import dto.account.customer.ProfileModel;
-import dto.account.expected.ExpectedTransaction;
-import dto.admin.CreateUserRequest;
-import dto.admin.CreateUserResponse;
+import api.dto.account.AccountModel;
+import api.dto.account.customer.ProfileModel;
+import api.dto.account.expected.ExpectedTransaction;
+import api.dto.admin.CreateUserRequest;
+import api.dto.admin.CreateUserResponse;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import tests.api.BaseTest;
-import utils.RandomModelGenerator;
+import api.utils.RandomModelGenerator;
 
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
@@ -22,6 +22,14 @@ import static dto.account.TypeTransaction.DEPOSIT;
 import static steps.AccountsSteps.createAccount;
 import static steps.AccountsSteps.depositAccount;
 import static steps.AdminSteps.*;
+import static api.assertions.AccountAssert.assertTransactionAccount;
+import static api.assertions.CommonAssert.assertHasSize;
+import static api.assertions.ConstantsAsserts.CHECK_COUNT;
+import static api.assertions.ModelsAssert.assertThatModels;
+import static api.dto.account.TypeTransaction.DEPOSIT;
+import static api.steps.AccountsSteps.createAccount;
+import static api.steps.AccountsSteps.depositAccount;
+import static api.steps.AdminSteps.*;
 
 public class GetUsersTest extends BaseTest {
 

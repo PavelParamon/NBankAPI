@@ -1,26 +1,24 @@
 package tests.ui;
 
 import com.codeborne.selenide.*;
-import dto.account.customer.ProfileModel;
-import dto.admin.CreateUserRequest;
+import api.dto.account.customer.ProfileModel;
+import api.dto.admin.CreateUserRequest;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.Alert;
-import org.openqa.selenium.By;
-import utils.RandomModelGenerator;
+import api.utils.RandomModelGenerator;
 
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-import static assertions.CommonAssert.assertIsEqualTo;
-import static assertions.CommonAssert.assertIsNull;
-import static assertions.ModelsAssert.assertThatModels;
+import static api.assertions.CommonAssert.assertIsEqualTo;
+import static api.assertions.ModelsAssert.assertThatModels;
 import static com.codeborne.selenide.Selenide.$;
 import static com.codeborne.selenide.Selenide.switchTo;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static steps.AdminSteps.getAllUsers;
+import static api.steps.AdminSteps.getAllUsers;
 
 public class CreateUserTest {
 

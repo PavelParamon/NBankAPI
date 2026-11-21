@@ -3,30 +3,29 @@ package tests.ui;
 import com.codeborne.selenide.Configuration;
 import com.codeborne.selenide.Selectors;
 import com.codeborne.selenide.Selenide;
-import dto.account.AccountModel;
-import dto.admin.CreateUserRequest;
-import dto.login.LoginUserRequest;
+import api.dto.account.AccountModel;
+import api.dto.admin.CreateUserRequest;
+import api.dto.login.LoginUserRequest;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.Alert;
-import requests.requesters.CrudRequesterAsResponse;
-import utils.RandomModelGenerator;
+import api.requests.requesters.CrudRequesterAsResponse;
+import api.utils.RandomModelGenerator;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import static assertions.CommonAssert.*;
+import static api.assertions.CommonAssert.assertHasSize;
+import static api.assertions.CommonAssert.assertIsEqualTo;
 import static com.codeborne.selenide.Selenide.*;
 import static org.assertj.core.api.Assertions.assertThat;
-import static requests.endpoints.Endpoints.LOGIN;
-import static specs.RequestSpecs.unauthSpec;
-import static specs.ResponseSpecs.successSpec;
-import static steps.AdminSteps.createUser;
-import static steps.AuthSteps.login;
-import static steps.CustomerSteps.getAllAccounts;
+import static api.requests.endpoints.Endpoints.LOGIN;
+import static api.specs.RequestSpecs.unauthSpec;
+import static api.specs.ResponseSpecs.successSpec;
+import static api.steps.AdminSteps.createUser;
+import static api.steps.AuthSteps.login;
+import static api.steps.CustomerSteps.getAllAccounts;
 
 public class CreateAccountTest {
 

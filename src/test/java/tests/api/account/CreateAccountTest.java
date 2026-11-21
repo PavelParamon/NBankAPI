@@ -1,16 +1,24 @@
 package tests.api.account;
 
-import dto.account.AccountModel;
-import dto.admin.CreateUserRequest;
-import dto.admin.CreateUserResponse;
+import api.dto.account.AccountModel;
+import api.dto.admin.CreateUserRequest;
+import api.dto.admin.CreateUserResponse;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import tests.api.BaseTest;
-import utils.RandomModelGenerator;
+import api.utils.RandomModelGenerator;
 
 import java.util.List;
 import java.util.Objects;
 
+import static api.assertions.AccountAssert.assertCreatedAccount;
+import static api.assertions.CommonAssert.assertHasSize;
+import static api.assertions.ConstantsAsserts.CHECK_COUNT;
+import static api.assertions.ModelsAssert.assertThatModels;
+import static api.steps.AccountsSteps.createAccount;
+import static api.steps.AdminSteps.createUser;
+import static api.steps.AdminSteps.deleteUsersById;
+import static api.steps.CustomerSteps.getAllAccounts;
 import static assertions.AccountAssert.assertCreatedAccount;
 import static assertions.CommonAssert.assertHasSize;
 import static assertions.ConstantsAsserts.ACCOUNTS;

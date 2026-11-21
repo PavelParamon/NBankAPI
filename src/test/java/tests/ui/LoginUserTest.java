@@ -4,16 +4,15 @@ import com.codeborne.selenide.Condition;
 import com.codeborne.selenide.Configuration;
 import com.codeborne.selenide.Selectors;
 import com.codeborne.selenide.Selenide;
-import dto.admin.CreateUserRequest;
-import dto.admin.CreateUserResponse;
+import api.dto.admin.CreateUserRequest;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-import utils.RandomModelGenerator;
+import api.utils.RandomModelGenerator;
 
 import java.util.Map;
 
 import static com.codeborne.selenide.Selenide.$;
-import static steps.AdminSteps.createUser;
+import static api.steps.AdminSteps.createUser;
 
 public class LoginUserTest {
 

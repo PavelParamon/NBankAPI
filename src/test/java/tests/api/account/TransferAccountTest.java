@@ -1,26 +1,39 @@
 package tests.api.account;
 
-import dto.account.AccountModel;
-import dto.account.TransactionModel;
-import dto.account.TransferModelRequest;
-import dto.account.TransferModelResponse;
-import dto.account.expected.ExpectedAccount;
-import dto.account.expected.ExpectedTransaction;
-import dto.admin.CreateUserRequest;
-import dto.admin.CreateUserResponse;
+import api.dto.account.AccountModel;
+import api.dto.account.TransactionModel;
+import api.dto.account.TransferModelRequest;
+import api.dto.account.TransferModelResponse;
+import api.dto.account.expected.ExpectedAccount;
+import api.dto.account.expected.ExpectedTransaction;
+import api.dto.admin.CreateUserRequest;
+import api.dto.admin.CreateUserResponse;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInfo;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
-import requests.requesters.CrudRequesterAsResponse;
+import api.requests.requesters.CrudRequesterAsResponse;
 import tests.api.BaseTest;
-import utils.RandomModelGenerator;
+import api.utils.RandomModelGenerator;
 
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
 
+import static api.assertions.AccountAssert.*;
+import static api.assertions.CommonAssert.assertIsEqualTo;
+import static api.assertions.ConstantsAsserts.CHECK_FIELD;
+import static api.dto.account.TypeTransaction.TRANSFER_IN;
+import static api.dto.account.TypeTransaction.TRANSFER_OUT;
+import static api.requests.endpoints.Endpoints.TRANSFER;
+import static api.specs.RequestSpecs.userSpec;
+import static api.specs.ResponseSpecs.badRequestSpec;
+import static api.steps.AccountsSteps.*;
+import static api.steps.AdminSteps.createUser;
+import static api.steps.AdminSteps.deleteUsersById;
+import static api.steps.AuthSteps.login;
+import static api.steps.CustomerSteps.getAllAccounts;
 import static assertions.AccountAssert.*;
 import static assertions.CommonAssert.assertIsEqualTo;
 import static assertions.ConstantsAsserts.BALANCE;
@@ -172,7 +185,7 @@ public class TransferAccountTest extends BaseTest {
                 new ExpectedTransaction(amount, TRANSFER_IN, expectedDate, idFirstAccount));
     }
 
-    @MethodSource("testData.TransferTestData#methodSourceForNegativeTransferAmount")
+    @MethodSource("api.testData.TransferTestData#methodSourceForNegativeTransferAmount")
     @ParameterizedTest
     public void negativeTransferAmountTest(float amount, String error) {
         CreateUserRequest createUserRequest = RandomModelGenerator.generate(CreateUserRequest.class);

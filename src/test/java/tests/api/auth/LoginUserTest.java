@@ -1,17 +1,26 @@
 package tests.api.auth;
 
-import dto.UserRole;
-import dto.admin.CreateUserRequest;
-import dto.admin.CreateUserResponse;
-import dto.login.LoginUserRequest;
-import dto.login.LoginUserResponse;
+import api.dto.UserRole;
+import api.dto.admin.CreateUserRequest;
+import api.dto.admin.CreateUserResponse;
+import api.dto.login.LoginUserRequest;
+import api.dto.login.LoginUserResponse;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInfo;
-import requests.requesters.CrudRequesterAsResponse;
+import api.requests.requesters.CrudRequesterAsResponse;
 import tests.api.BaseTest;
-import utils.RandomModelGenerator;
+import api.utils.RandomModelGenerator;
 
+import static api.assertions.CommonAssert.assertIsEqualTo;
+import static api.assertions.ConstantsAsserts.CHECK_FIELD;
+import static api.assertions.ModelsAssert.assertThatModels;
+import static api.requests.endpoints.Endpoints.LOGIN;
+import static api.specs.RequestSpecs.unauthSpec;
+import static api.specs.ResponseSpecs.unAuthSpec;
+import static api.steps.AdminSteps.createUser;
+import static api.steps.AdminSteps.deleteUsersById;
+import static api.steps.AuthSteps.login;
 import static assertions.CommonAssert.assertIsEqualTo;
 import static assertions.ConstantsAsserts.CHECK_FIELD;
 import static assertions.ConstantsAsserts.ROLE;

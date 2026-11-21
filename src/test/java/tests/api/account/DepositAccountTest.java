@@ -1,24 +1,36 @@
 package tests.api.account;
 
-import dto.account.AccountModel;
-import dto.account.DepositRequest;
-import dto.account.expected.ExpectedAccount;
-import dto.account.expected.ExpectedTransaction;
-import dto.admin.CreateUserRequest;
-import dto.admin.CreateUserResponse;
+import api.dto.account.AccountModel;
+import api.dto.account.DepositRequest;
+import api.dto.account.expected.ExpectedAccount;
+import api.dto.account.expected.ExpectedTransaction;
+import api.dto.admin.CreateUserRequest;
+import api.dto.admin.CreateUserResponse;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInfo;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
-import requests.endpoints.Endpoints;
-import requests.requesters.CrudRequesterAsResponse;
+import api.requests.endpoints.Endpoints;
+import api.requests.requesters.CrudRequesterAsResponse;
 import tests.api.BaseTest;
-import utils.RandomModelGenerator;
+import api.utils.RandomModelGenerator;
 
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 
+import static api.assertions.AccountAssert.assertAccount;
+import static api.assertions.AccountAssert.assertTransactionAccount;
+import static api.assertions.CommonAssert.assertHasSize;
+import static api.assertions.ConstantsAsserts.CHECK_COUNT;
+import static api.dto.account.TypeTransaction.DEPOSIT;
+import static api.specs.RequestSpecs.userSpec;
+import static api.specs.ResponseSpecs.badRequestSpec;
+import static api.specs.ResponseSpecs.forbiddenSpec;
+import static api.steps.AccountsSteps.createAccount;
+import static api.steps.AccountsSteps.depositAccount;
+import static api.steps.AdminSteps.createUser;
+import static api.steps.AdminSteps.deleteUsersById;
 import static assertions.AccountAssert.assertAccount;
 import static assertions.AccountAssert.assertTransactionAccount;
 import static assertions.CommonAssert.assertHasSize;
@@ -56,7 +68,7 @@ public class DepositAccountTest extends BaseTest {
     }
 
     @ParameterizedTest
-    @MethodSource("testData.DepositTestData#methodSourceForPositiveAmountDeposit")
+    @MethodSource("api.testData.DepositTestData#methodSourceForPositiveAmountDeposit")
     public void depositAccountTest(float deposit) {
         CreateUserRequest createUserRequest = RandomModelGenerator.generate(CreateUserRequest.class);
         createFirstUserResponse = createUser(createUserRequest);
@@ -76,7 +88,7 @@ public class DepositAccountTest extends BaseTest {
     }
 
     @ParameterizedTest
-    @MethodSource("testData.DepositTestData#methodSourceForNegativeAmountDeposit")
+    @MethodSource("api.testData.DepositTestData#methodSourceForNegativeAmountDeposit")
     public void negativeAmountDepositAccountTest(float deposit, String errorMessage) {
         CreateUserRequest createUserRequest = RandomModelGenerator.generate(CreateUserRequest.class);
         createFirstUserResponse = createUser(createUserRequest);
