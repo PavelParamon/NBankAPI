@@ -1,4 +1,4 @@
-package api.assertions;
+package common;
 
 import io.restassured.response.ValidatableResponse;
 import org.hamcrest.Matchers;
@@ -30,5 +30,9 @@ public abstract class CommonAssert {
 
     public static void assertIsNotNull(String description, Object object){
         assertThat(object).isNotNull();
+    }
+
+    public static void assertIsContains(String expected, String description, String actual){
+        assertThat(expected).contains(actual);
     }
 }

@@ -12,7 +12,7 @@ import api.utils.RandomModelGenerator;
 
 import java.util.Map;
 
-import static api.assertions.CommonAssert.assertResponseBodyIsEqual;
+import static common.CommonAssert.assertResponseBodyIsEqual;
 import static api.assertions.ModelsAssert.assertThatModels;
 import static api.requests.endpoints.Endpoints.DELETE_USER;
 import static api.specs.RequestSpecs.adminSpec;

@@ -17,7 +17,7 @@ import java.util.List;
 
 import static api.assertions.AccountAssert.assertAccount;
 import static api.assertions.AccountAssert.assertTransactionAccount;
-import static api.assertions.CommonAssert.assertHasSize;
+import static common.CommonAssert.assertHasSize;
 import static api.assertions.ConstantsAsserts.CHECK_COUNT;
 import static api.dto.account.TypeTransaction.DEPOSIT;
 import static api.steps.AccountsSteps.createAccount;

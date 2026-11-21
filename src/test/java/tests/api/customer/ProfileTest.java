@@ -21,7 +21,7 @@ import java.time.ZoneOffset;
 import java.util.List;
 
 import static api.assertions.AccountAssert.assertTransactionAccount;
-import static api.assertions.CommonAssert.*;
+import static common.CommonAssert.*;
 import static api.assertions.ConstantsAsserts.*;
 import static api.assertions.ModelsAssert.assertThatModels;
 import static api.dto.account.TypeTransaction.DEPOSIT;

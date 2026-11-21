@@ -22,7 +22,7 @@ import java.time.ZoneOffset;
 import java.util.List;
 
 import static api.assertions.AccountAssert.*;
-import static api.assertions.CommonAssert.assertIsEqualTo;
+import static common.CommonAssert.assertIsEqualTo;
 import static api.assertions.ConstantsAsserts.CHECK_FIELD;
 import static api.dto.account.TypeTransaction.TRANSFER_IN;
 import static api.dto.account.TypeTransaction.TRANSFER_OUT;

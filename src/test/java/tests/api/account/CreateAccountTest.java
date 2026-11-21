@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Objects;
 
 import static api.assertions.AccountAssert.assertCreatedAccount;
-import static api.assertions.CommonAssert.assertHasSize;
+import static common.CommonAssert.assertHasSize;
 import static api.assertions.ConstantsAsserts.CHECK_COUNT;
 import static api.assertions.ModelsAssert.assertThatModels;
 import static api.steps.AccountsSteps.createAccount;
