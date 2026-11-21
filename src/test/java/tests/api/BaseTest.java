@@ -1,4 +1,4 @@
-package tests;
+package tests.api;
 
 import org.assertj.core.api.SoftAssertions;
 import org.junit.jupiter.api.AfterEach;

@@ -1,4 +1,4 @@
-package tests.customer;
+package tests.api.customer;
 
 import dto.account.AccountModel;
 import dto.account.TransactionModel;
@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import requests.requesters.CrudRequesterAsResponse;
-import tests.BaseTest;
+import tests.api.BaseTest;
 import utils.RandomModelGenerator;
 
 import java.time.LocalDateTime;

@@ -1,4 +1,4 @@
-package tests.auth;
+package tests.api.auth;
 
 import dto.UserRole;
 import dto.admin.CreateUserRequest;
@@ -9,7 +9,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInfo;
 import requests.requesters.CrudRequesterAsResponse;
-import tests.BaseTest;
+import tests.api.BaseTest;
 import utils.RandomModelGenerator;
 
 import static assertions.CommonAssert.assertIsEqualTo;

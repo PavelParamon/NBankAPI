@@ -1,4 +1,4 @@
-package tests.account;
+package tests.api.account;
 
 import dto.account.AccountModel;
 import dto.account.TransactionModel;
@@ -11,7 +11,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInfo;
 import requests.requesters.CrudRequesterAsResponse;
-import tests.BaseTest;
+import tests.api.BaseTest;
 import utils.RandomModelGenerator;
 
 import java.time.LocalDateTime;
