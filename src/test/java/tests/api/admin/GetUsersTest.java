@@ -1,4 +1,4 @@
-package tests.admin;
+package tests.api.admin;
 
 import dto.account.AccountModel;
 import dto.account.customer.ProfileModel;
@@ -7,7 +7,7 @@ import dto.admin.CreateUserRequest;
 import dto.admin.CreateUserResponse;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
-import tests.BaseTest;
+import tests.api.BaseTest;
 import utils.RandomModelGenerator;
 
 import java.time.LocalDateTime;

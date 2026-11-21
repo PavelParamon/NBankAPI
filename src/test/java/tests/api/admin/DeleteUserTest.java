@@ -1,4 +1,4 @@
-package tests.admin;
+package tests.api.admin;
 
 import dto.admin.CreateUserRequest;
 import dto.admin.CreateUserResponse;
@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import requests.requesters.CrudRequesterAsResponse;
-import tests.BaseTest;
+import tests.api.BaseTest;
 import utils.RandomModelGenerator;
 
 import java.util.Map;

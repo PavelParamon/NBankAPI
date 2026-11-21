@@ -1,4 +1,4 @@
-package tests.admin;
+package tests.api.admin;
 
 import dto.admin.CreateUserRequest;
 import dto.admin.CreateUserResponse;
@@ -8,7 +8,7 @@ import org.junit.jupiter.api.TestInfo;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import requests.requesters.CrudRequesterAsResponse;
-import tests.BaseTest;
+import tests.api.BaseTest;
 import utils.RandomModelGenerator;
 
 import static assertions.ModelsAssert.assertThatModels;
