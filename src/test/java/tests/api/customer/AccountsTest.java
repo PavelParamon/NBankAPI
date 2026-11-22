@@ -40,20 +40,20 @@ public class AccountsTest extends BaseTest {
         CreateUserRequest createUserRequest = RandomModelGenerator.generate(CreateUserRequest.class);
         createUserResponse = createUser(createUserRequest);
 
-        List<AccountModel> accounts = getAllAccounts();
+        List<AccountModel> accounts = getAllAccounts(createUserRequest);
         assertHasSize(CHECK_COUNT.formatted("Accounts"), accounts, 0);
 
-        AccountModel account = createAccount();
+        AccountModel account = createAccount(createUserRequest);
 
-        accounts = getAllAccounts();
+        accounts = getAllAccounts(createUserRequest);
         assertHasSize(CHECK_COUNT.formatted("Accounts"), accounts, 1);
         assertHasSize(CHECK_COUNT.formatted("Transactions"), accounts.getFirst().getTransactions(), 0);
 
         long idAccount = account.getId();
         float deposit = 100f;
-        depositAccount(idAccount, deposit);
+        depositAccount(createUserRequest, idAccount, deposit);
 
-        accounts = getAllAccounts();
+        accounts = getAllAccounts(createUserRequest);
         account = accounts.getFirst();
         assertAccount(account,
                 new ExpectedAccount(account.getId(), account.getAccountNumber()));
@@ -63,8 +63,8 @@ public class AccountsTest extends BaseTest {
         assertTransactionAccount(transaction,
                 new ExpectedTransaction(deposit, DEPOSIT, LocalDateTime.now(ZoneOffset.UTC), idAccount));
 
-        createAccount();
-        accounts = getAllAccounts();
+        createAccount(createUserRequest);
+        accounts = getAllAccounts(createUserRequest);
         assertHasSize(CHECK_COUNT.formatted("Accounts"), accounts, 2);
     }
 }

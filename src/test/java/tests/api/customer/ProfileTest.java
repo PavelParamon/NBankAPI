@@ -49,7 +49,7 @@ public class ProfileTest extends BaseTest {
         CreateUserRequest createUserRequest = RandomModelGenerator.generate(CreateUserRequest.class);
         createUserResponse = createUser(createUserRequest);
 
-        ProfileModel profile = getProfile();
+        ProfileModel profile = getProfile(createUserRequest);
         assertThatModels(profile, createUserResponse).isEqual();
         assertIsNull(CHECK_NOT_EXIST.formatted("name"), profile.getName());
         assertHasSize(CHECK_COUNT.formatted("Accounts"), profile.getAccounts(), 0);
@@ -59,9 +59,9 @@ public class ProfileTest extends BaseTest {
     public void checkProfileWithEmptyAccountTest() {
         CreateUserRequest createUserRequest = RandomModelGenerator.generate(CreateUserRequest.class);
         createUserResponse = createUser(createUserRequest);
-        createAccount();
+        createAccount(createUserRequest);
 
-        ProfileModel profile = getProfile();
+        ProfileModel profile = getProfile(createUserRequest);
         assertThatModels(profile, createUserResponse).isEqual();
         assertIsNull(CHECK_NOT_EXIST.formatted("name"), profile.getName());
         assertHasSize(CHECK_COUNT.formatted("Accounts"), profile.getAccounts(), 1);
@@ -72,12 +72,12 @@ public class ProfileTest extends BaseTest {
     public void checkProfileWithTransactionTest() {
         CreateUserRequest createUserRequest = RandomModelGenerator.generate(CreateUserRequest.class);
         createUserResponse = createUser(createUserRequest);
-        AccountModel account = createAccount();
+        AccountModel account = createAccount(createUserRequest);
         long idAccount = account.getId();
         float deposit = 100f;
-        depositAccount(idAccount, deposit);
+        depositAccount(createUserRequest, idAccount, deposit);
 
-        ProfileModel profile = getProfile();
+        ProfileModel profile = getProfile(createUserRequest);
         assertThatModels(profile, createUserResponse).isEqual();
         assertIsNull(CHECK_NOT_EXIST.formatted("name"), profile.getName());
         assertHasSize(CHECK_COUNT.formatted("Accounts"), profile.getAccounts(), 1);
@@ -95,15 +95,15 @@ public class ProfileTest extends BaseTest {
         CreateUserRequest createUserRequest = RandomModelGenerator.generate(CreateUserRequest.class);
         createUserResponse = createUser(createUserRequest);
 
-        ProfileModel profile = getProfile();
+        ProfileModel profile = getProfile(createUserRequest);
         assertThatModels(profile, createUserResponse).isEqual();
         assertIsNull(CHECK_NOT_EXIST.formatted("name"), profile.getName());
 
         ProfileUpdateRequest profileUpdateRequest = ProfileUpdateRequest.builder()
                 .name(newName)
                 .build();
-        ProfileUpdateResponse profileUpdateResponse = updateProfile(profileUpdateRequest);
-        profile = getProfile();
+        ProfileUpdateResponse profileUpdateResponse = updateProfile(createUserRequest, profileUpdateRequest);
+        profile = getProfile(createUserRequest);
         assertIsEqualTo(profileUpdateResponse.getMessage(), CHECK_FIELD.formatted("Message"), "Profile updated successfully");
         assertThatModels(profile, profileUpdateResponse.getCustomer()).isEqual();
         assertIsEqualTo(profile.getName(), CHECK_NOT_EXIST.formatted("name"), newName);
@@ -118,7 +118,7 @@ public class ProfileTest extends BaseTest {
         ProfileUpdateRequest profileUpdateRequest = ProfileUpdateRequest.builder()
                 .name(newName)
                 .build();
-        new CrudRequesterAsResponse(UPD_PROFILE, userSpec(), badRequestSpec(error))
+        new CrudRequesterAsResponse(UPD_PROFILE, userSpec(createUserRequest), badRequestSpec(error))
                 .update(profileUpdateRequest);
     }
 

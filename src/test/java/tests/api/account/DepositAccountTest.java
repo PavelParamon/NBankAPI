@@ -56,11 +56,11 @@ public class DepositAccountTest extends BaseTest {
     public void depositAccountTest(float deposit) {
         CreateUserRequest createUserRequest = RandomModelGenerator.generate(CreateUserRequest.class);
         createFirstUserResponse = createUser(createUserRequest);
-        AccountModel account = createAccount();
+        AccountModel account = createAccount(createUserRequest);
 
-        depositAccount(account.getId(), deposit);
+        depositAccount(createUserRequest, account.getId(), deposit);
 
-        AccountModel accountAfterDeposits = depositAccount(account.getId(), deposit);
+        AccountModel accountAfterDeposits = depositAccount(createUserRequest, account.getId(), deposit);
         assertAccount(accountAfterDeposits,
                 new ExpectedAccount(account.getId(), account.getAccountNumber()));
         LocalDateTime expectedDate = LocalDateTime.now(ZoneOffset.UTC);
@@ -76,13 +76,13 @@ public class DepositAccountTest extends BaseTest {
     public void negativeAmountDepositAccountTest(float deposit, String errorMessage) {
         CreateUserRequest createUserRequest = RandomModelGenerator.generate(CreateUserRequest.class);
         createFirstUserResponse = createUser(createUserRequest);
-        AccountModel account = createAccount();
+        AccountModel account = createAccount(createUserRequest);
 
         DepositRequest depositRequest = DepositRequest.builder()
                 .id(account.getId())
                 .balance(deposit)
                 .build();
-        new CrudRequesterAsResponse(Endpoints.DEPOSIT, userSpec(), badRequestSpec(errorMessage))
+        new CrudRequesterAsResponse(Endpoints.DEPOSIT, userSpec(createUserRequest), badRequestSpec(errorMessage))
                 .post(depositRequest);
     }
 
@@ -95,7 +95,7 @@ public class DepositAccountTest extends BaseTest {
                 .id(9999999999L)
                 .balance(1F)
                 .build();
-        new CrudRequesterAsResponse(Endpoints.DEPOSIT, userSpec(), forbiddenSpec("Unauthorized access to account"))
+        new CrudRequesterAsResponse(Endpoints.DEPOSIT, userSpec(createUserRequest), forbiddenSpec("Unauthorized access to account"))
                 .post(depositRequest);
     }
 
@@ -103,18 +103,18 @@ public class DepositAccountTest extends BaseTest {
     public void negativeDepositToAnotherAccountTest() {
         CreateUserRequest createUserFirstRequest = RandomModelGenerator.generate(CreateUserRequest.class);
         createFirstUserResponse = createUser(createUserFirstRequest);
-        AccountModel accountFirstUser = createAccount();
+        AccountModel accountFirstUser = createAccount(createUserFirstRequest);
         long idFirstAccount = accountFirstUser.getId();
 
         CreateUserRequest createUserSecondRequest = RandomModelGenerator.generate(CreateUserRequest.class);
         createSecondUserResponse = createUser(createUserSecondRequest);
-        createAccount();
+        createAccount(createUserSecondRequest);
 
         DepositRequest depositRequest = DepositRequest.builder()
                 .id(idFirstAccount)
                 .balance(1F)
                 .build();
-        new CrudRequesterAsResponse(Endpoints.DEPOSIT, userSpec(), forbiddenSpec("Unauthorized access to account"))
+        new CrudRequesterAsResponse(Endpoints.DEPOSIT, userSpec(createUserSecondRequest), forbiddenSpec("Unauthorized access to account"))
                 .post(depositRequest);
     }
 }

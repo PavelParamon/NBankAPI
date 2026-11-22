@@ -4,6 +4,7 @@ import api.dto.account.AccountModel;
 import api.dto.account.customer.ProfileModel;
 import api.dto.account.customer.ProfileUpdateRequest;
 import api.dto.account.customer.ProfileUpdateResponse;
+import api.dto.admin.CreateUserRequest;
 import api.requests.requesters.CrudRequesterAsModel;
 
 import java.util.List;
@@ -13,18 +14,18 @@ import static api.specs.RequestSpecs.userSpec;
 import static api.specs.ResponseSpecs.successSpec;
 
 public abstract class CustomerSteps {
-    public static List<AccountModel> getAllAccounts() {
-        return new CrudRequesterAsModel<List<AccountModel>>(CUSTOMER_GET_ACCOUNTS, userSpec(), successSpec())
+    public static List<AccountModel> getAllAccounts(CreateUserRequest user) {
+        return new CrudRequesterAsModel<List<AccountModel>>(CUSTOMER_GET_ACCOUNTS, userSpec(user), successSpec())
                 .get();
     }
 
-    public static ProfileModel getProfile() {
-        return new CrudRequesterAsModel<ProfileModel>(GET_PROFILE, userSpec(), successSpec())
+    public static ProfileModel getProfile(CreateUserRequest user) {
+        return new CrudRequesterAsModel<ProfileModel>(GET_PROFILE, userSpec(user), successSpec())
                 .get();
     }
 
-    public static ProfileUpdateResponse updateProfile(ProfileUpdateRequest request) {
-        return new CrudRequesterAsModel<ProfileUpdateResponse>(UPD_PROFILE, userSpec(), successSpec())
+    public static ProfileUpdateResponse updateProfile(CreateUserRequest user, ProfileUpdateRequest request) {
+        return new CrudRequesterAsModel<ProfileUpdateResponse>(UPD_PROFILE, userSpec(user), successSpec())
                 .update(request);
     }
 }

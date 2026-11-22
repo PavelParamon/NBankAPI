@@ -1,6 +1,8 @@
 package api.specs;
 
 import api.configs.Config;
+import api.dto.admin.CreateUserRequest;
+import common.storage.UserContext;
 import io.restassured.builder.RequestSpecBuilder;
 import io.restassured.filter.log.RequestLoggingFilter;
 import io.restassured.filter.log.ResponseLoggingFilter;
@@ -33,12 +35,12 @@ public class RequestSpecs {
                 .build();
     }
 
-    public static RequestSpecification userSpec() {
-        if (UserContext.getToken().isEmpty()) {
+    public static RequestSpecification userSpec(CreateUserRequest user) {
+        if (UserContext.getToken(user).isEmpty()) {
             throw new IllegalStateException("User is not authenticated. Authentication token is missing.");
         } else
             return defaultRequestSpec()
-                    .addHeader("Authorization", UserContext.getToken())
+                    .addHeader("Authorization", UserContext.getToken(user))
                     .build();
     }
 }

@@ -1,13 +1,13 @@
 package api.steps;
 
 import api.dto.account.customer.ProfileModel;
-import api.dto.login.LoginUserRequest;
 import api.dto.admin.CreateUserRequest;
 import api.dto.admin.CreateUserResponse;
-import io.restassured.response.ValidatableResponse;
+import api.dto.login.LoginUserRequest;
 import api.requests.requesters.CrudRequesterAsModel;
 import api.requests.requesters.CrudRequesterAsResponse;
-import api.specs.UserContext;
+import common.storage.UserContext;
+import io.restassured.response.ValidatableResponse;
 
 import java.util.List;
 import java.util.Map;
@@ -28,7 +28,7 @@ public abstract class AdminSteps {
                 .password(request.getPassword())
                 .build();
 
-        UserContext.setToken(new CrudRequesterAsResponse(LOGIN, unauthSpec(), successSpec())
+        UserContext.setToken(request, new CrudRequesterAsResponse(LOGIN, unauthSpec(), successSpec())
                 .post(loginUserRequest).extract().header("Authorization"));
 
         return createUserResponse;

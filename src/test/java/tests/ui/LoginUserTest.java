@@ -3,6 +3,7 @@ package tests.ui;
 import api.dto.admin.CreateUserRequest;
 import api.utils.RandomModelGenerator;
 import com.codeborne.selenide.Condition;
+import common.annotations.Browsers;
 import org.junit.jupiter.api.Test;
 import ui.pages.AdminPanel;
 import ui.pages.LoginPage;
@@ -11,9 +12,10 @@ import ui.pages.UserDashboard;
 import static api.dto.admin.CreateUserRequest.getAdminUser;
 import static api.steps.AdminSteps.createUser;
 
-public class LoginUserTest extends BaseUITest{
+public class LoginUserTest extends BaseUITest {
 
     @Test
+    @Browsers({"chrome"})
     public void adminCanLoginWithCorrectDateTest() {
         CreateUserRequest admin = getAdminUser();
 

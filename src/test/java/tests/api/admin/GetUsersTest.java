@@ -45,12 +45,12 @@ public class GetUsersTest extends BaseTest {
 
         CreateUserRequest createSecondUserRequest = RandomModelGenerator.generate(CreateUserRequest.class);
         createUserSecondResponse = createUser(createSecondUserRequest);
-        AccountModel accountSecondUser = createAccount();
+        AccountModel accountSecondUser = createAccount(createSecondUserRequest);
 
         CreateUserRequest createThirdUserRequest = RandomModelGenerator.generate(CreateUserRequest.class);
         createUserThirdResponse = createUser(createThirdUserRequest);
-        AccountModel accountThirdUser = createAccount();
-        accountThirdUser = depositAccount(accountThirdUser.getId(), deposit);
+        AccountModel accountThirdUser = createAccount(createThirdUserRequest);
+        accountThirdUser = depositAccount(createThirdUserRequest, accountThirdUser.getId(), deposit);
 
         List<ProfileModel> profiles = getAllUsers();
 

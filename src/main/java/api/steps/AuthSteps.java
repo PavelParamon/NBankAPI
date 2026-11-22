@@ -5,7 +5,9 @@ import api.dto.login.LoginUserResponse;
 import api.dto.admin.CreateUserRequest;
 import api.requests.requesters.CrudRequesterAsModel;
 import api.requests.requesters.CrudRequesterAsResponse;
-import api.specs.UserContext;
+import common.storage.UserContext;
+
+import java.util.Map;
 
 import static api.requests.endpoints.Endpoints.LOGIN;
 import static api.specs.RequestSpecs.unauthSpec;
@@ -23,7 +25,7 @@ public abstract class AuthSteps {
                 .password(request.getPassword())
                 .build();
 
-        UserContext.setToken(new CrudRequesterAsResponse(LOGIN, unauthSpec(), successSpec())
+        UserContext.setToken(request, new CrudRequesterAsResponse(LOGIN, unauthSpec(), successSpec())
                 .post(loginUserRequest).extract().header("Authorization"));
     }
 }
