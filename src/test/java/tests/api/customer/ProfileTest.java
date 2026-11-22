@@ -114,10 +114,7 @@ public class ProfileTest extends BaseTest {
         assertThatModels(profile, createUserResponse).isEqual();
         assertIsNull(CHECK_NOT_EXIST.formatted(NAME), profile.getName());
 
-        ProfileUpdateRequest profileUpdateRequest = ProfileUpdateRequest.builder()
-                .name(newName)
-                .build();
-        ProfileUpdateResponse profileUpdateResponse = updateProfile(createUserRequest, profileUpdateRequest);
+        ProfileUpdateResponse profileUpdateResponse = updateProfile(createUserRequest, newName);
         profile = getProfile(createUserRequest);
         assertIsEqualTo(profileUpdateResponse.getMessage(), CHECK_FIELD.formatted("Message"), "Profile updated successfully");
         ProfileUpdateResponse profileUpdateResponse = updateProfile(profileUpdateRequest);
