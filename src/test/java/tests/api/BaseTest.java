@@ -4,6 +4,8 @@ import org.assertj.core.api.SoftAssertions;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 
+import static common.storage.UserContext.clearToken;
+
 public class BaseTest {
     protected SoftAssertions softly;
 
@@ -14,6 +16,7 @@ public class BaseTest {
 
     @AfterEach
     public void AfterTest() {
+        clearToken();
         softly.assertAll();
     }
 }

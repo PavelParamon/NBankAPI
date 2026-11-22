@@ -44,10 +44,10 @@ public class CreateAccountTest extends BaseTest {
         CreateUserRequest createUserRequest = RandomModelGenerator.generate(CreateUserRequest.class);
         createUserResponse = createUser(createUserRequest);
 
-        AccountModel createAccountResponse = createAccount();
+        AccountModel createAccountResponse = createAccount(createUserRequest);
         assertCreatedAccount(createAccountResponse);
 
-        List<AccountModel> accounts = getAllAccounts();
+        List<AccountModel> accounts = getAllAccounts(createUserRequest);
         assertThatModels(accounts.getFirst(), createAccountResponse).isEqual();
     }
 
@@ -56,15 +56,19 @@ public class CreateAccountTest extends BaseTest {
         CreateUserRequest createUserRequest = RandomModelGenerator.generate(CreateUserRequest.class);
         createUserResponse = createUser(createUserRequest);
 
-        AccountModel createAccountResponse = createAccount();
+        AccountModel createAccountResponse = createAccount(createUserRequest);
         assertCreatedAccount(createAccountResponse);
 
+        List<AccountModel> accounts = getAllAccounts(createUserRequest);
+        assertHasSize(CHECK_COUNT.formatted("Accounts"), accounts, 1);
         List<AccountModel> accounts = getAllAccounts();
         assertHasSize(CHECK_FIELD.formatted(ACCOUNTS), accounts, 1);
         assertThatModels(accounts.getFirst(), createAccountResponse).isEqual();
 
-        createAccountResponse = createAccount();
+        createAccountResponse = createAccount(createUserRequest);
         assertCreatedAccount(createAccountResponse);
+        accounts = getAllAccounts(createUserRequest);
+        assertHasSize(CHECK_COUNT.formatted("Accounts"), accounts, 2);
         accounts = getAllAccounts();
         assertHasSize(CHECK_FIELD.formatted(ACCOUNTS), accounts, 2);
         String secondAccountNumber = createAccountResponse.getAccountNumber();

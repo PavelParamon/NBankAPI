@@ -1,21 +1,19 @@
 package tests.ui;
 
 import api.configs.Config;
-import api.dto.admin.CreateUserRequest;
-import api.dto.login.LoginUserRequest;
-import api.requests.requesters.CrudRequesterAsResponse;
 import com.codeborne.selenide.Configuration;
-import com.codeborne.selenide.Selenide;
+import common.extensions.AdminSessionExtension;
+import common.extensions.BrowserMatchExtension;
+import common.extensions.UserSessionExtension;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.extension.ExtendWith;
 import tests.api.BaseTest;
 
 import java.util.Map;
 
-import static api.requests.endpoints.Endpoints.LOGIN;
-import static api.specs.RequestSpecs.unauthSpec;
-import static api.specs.ResponseSpecs.successSpec;
-import static com.codeborne.selenide.Selenide.executeJavaScript;
-
+@ExtendWith(AdminSessionExtension.class)
+@ExtendWith(UserSessionExtension.class)
+@ExtendWith(BrowserMatchExtension.class)
 public class BaseUITest extends BaseTest {
 
     @BeforeAll
@@ -29,22 +27,5 @@ public class BaseUITest extends BaseTest {
                 "enableVNC", true, "enableLog", true
         ));
 
-    }
-
-    public void auth(String username, String password) {
-        Selenide.open("/");
-        LoginUserRequest loginUserRequest = LoginUserRequest.builder()
-                .username(username)
-                .password(password)
-                .build();
-
-        String token = new CrudRequesterAsResponse(LOGIN, unauthSpec(), successSpec())
-                .post(loginUserRequest).extract().header("Authorization");
-
-        executeJavaScript("localStorage.setItem('authToken', arguments[0]);", token);
-    }
-
-    public void auth(CreateUserRequest createUserRequest) {
-        auth(createUserRequest.getUsername(), createUserRequest.getPassword());
     }
 }
