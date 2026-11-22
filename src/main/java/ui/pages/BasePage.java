@@ -18,8 +18,9 @@ import static common.CommonAssert.assertIsContains;
 
 public abstract class BasePage<T extends BasePage> {
     private static final String SET_AUTH_TOKEN_JS = "localStorage.setItem('authToken', arguments[0]);";
-    protected final SelenideElement userInput = $(Selectors.byAttribute("placeholder", "Username"));
-    protected final SelenideElement passwordInput = $(Selectors.byAttribute("placeholder", "Password"));
+    protected final SelenideElement userInput = $(Selectors.byPlaceholder("Username"));
+    protected final SelenideElement passwordInput = $(Selectors.byPlaceholder("Password"));
+    protected final SelenideElement profileHeader = $(Selectors.byClassName("user-info"));
 
     protected abstract String url();
 
@@ -38,6 +39,12 @@ public abstract class BasePage<T extends BasePage> {
         return (T) this;
     }
 
+    public T acceptAlert() {
+        Alert alert = switchTo().alert();
+        alert.accept();
+        return (T) this;
+    }
+
     public static void auth(CreateUserRequest createUserRequest) {
         Selenide.open("/");
         executeJavaScript(SET_AUTH_TOKEN_JS, UserContext.getToken(createUserRequest));
@@ -48,7 +55,12 @@ public abstract class BasePage<T extends BasePage> {
         executeJavaScript(SET_AUTH_TOKEN_JS, Config.getProperty("admin.token"));
     }
 
-    public <T extends BaseElement> List<T> generatePageElement(ElementsCollection elementsCollection, Function<SelenideElement, T> constructor){
+    public <T extends BaseElement> List<T> generatePageElement(ElementsCollection elementsCollection, Function<SelenideElement, T> constructor) {
         return elementsCollection.stream().map(constructor).toList();
+    }
+
+    public ProfilePage openEditProfile() {
+        profileHeader.click();
+        return new ProfilePage();
     }
 }

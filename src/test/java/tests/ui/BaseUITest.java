@@ -24,8 +24,7 @@ public class BaseUITest extends BaseTest {
         Configuration.browser = Config.getProperty("ui.browser");
 
         Configuration.browserCapabilities.setCapability("selenoid:options", Map.of(
-                "enableVNC", true, "enableLog", true
+                "enableVNC", true, "enableLog", true,"sessionTimeout", "20m"
         ));
-
     }
 }

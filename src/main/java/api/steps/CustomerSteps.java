@@ -24,8 +24,12 @@ public abstract class CustomerSteps {
                 .get();
     }
 
-    public static ProfileUpdateResponse updateProfile(CreateUserRequest user, ProfileUpdateRequest request) {
+    public static ProfileUpdateResponse updateProfile(CreateUserRequest user, String newName) {
+        ProfileUpdateRequest profileUpdateRequest = ProfileUpdateRequest.builder()
+                .name(newName)
+                .build();
+
         return new CrudRequesterAsModel<ProfileUpdateResponse>(UPD_PROFILE, userSpec(user), successSpec())
-                .update(request);
+                .update(profileUpdateRequest);
     }
 }
