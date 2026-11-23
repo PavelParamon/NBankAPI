@@ -14,6 +14,7 @@ import ui.pages.UserDashboard;
 import java.util.List;
 import java.util.Objects;
 
+import static api.assertions.ConstantsAsserts.BALANCE;
 import static api.assertions.ConstantsAsserts.CHECK_FIELD;
 import static api.dto.account.TypeTransaction.TRANSFER_IN;
 import static api.steps.AccountsSteps.*;
@@ -22,7 +23,6 @@ import static api.steps.CustomerSteps.updateProfile;
 import static common.CommonAssert.assertIsEqualTo;
 import static java.lang.Float.parseFloat;
 import static ui.pages.AlertMessage.*;
-import static ui.pages.BasePage.auth;
 
 public class TransferTest extends BaseUITest {
 
@@ -44,22 +44,19 @@ public class TransferTest extends BaseUITest {
         new UserDashboard().open()
                 .goToTransferMoney()
                 .transferAmount(accountNumberFirst, newName, accountNumberSecond, deposit)
-                .checkAlertMessageAndAccept(TRANSFER_SUCCESSFULLY.getMessage().formatted(deposit, accountNumberSecond));
-
-        //тут я не понял как еще можно через UI проверить баланс аккаунта, кроме как првоерять его через <select>
-        new DepositPage()
-                .open()
+                .checkAlertMessageAndAccept(TRANSFER_SUCCESSFULLY.getMessage().formatted(deposit, accountNumberSecond))
+                .getPage(DepositPage.class).open()
                 .verifyBalanceOnAccount(accountNumberFirst, "0")
                 .verifyBalanceOnAccount(accountNumberSecond, deposit);
 
         List<AccountModel> accounts = getAllAccounts(user);
         accountFirst = accounts.stream()
                 .filter(accountModel -> Objects.equals(accountModel.getAccountNumber(), accountNumberFirst)).findFirst().orElseThrow();
-        assertIsEqualTo(accountFirst.getBalance(), CHECK_FIELD.formatted("balance"), 0f);
+        assertIsEqualTo(accountFirst.getBalance(), CHECK_FIELD.formatted(BALANCE), 0f);
 
         accountSecond = accounts.stream()
                 .filter(accountModel -> Objects.equals(accountModel.getAccountNumber(), accountNumberSecond)).findFirst().orElseThrow();
-        assertIsEqualTo(accountSecond.getBalance(), CHECK_FIELD.formatted("balance"), parseFloat(deposit));
+        assertIsEqualTo(accountSecond.getBalance(), CHECK_FIELD.formatted(BALANCE), parseFloat(deposit));
     }
 
     @Test
@@ -84,27 +81,21 @@ public class TransferTest extends BaseUITest {
                 .open()
                 .goToTransferMoney()
                 .transferAmount(accountNumberFirst, newNameSecond, accountNumberSecond, deposit)
-                .checkAlertMessageAndAccept(TRANSFER_SUCCESSFULLY.getMessage().formatted(deposit, accountNumberSecond));
-
-        //тут я не понял как еще можно через UI проверить баланс аккаунта, кроме как првоерять его через <select>
-        new DepositPage()
-                .open()
-                .verifyBalanceOnAccount(accountNumberFirst, "0");
-
-        auth(userSecond);
-        new DepositPage()
-                .open()
+                .checkAlertMessageAndAccept(TRANSFER_SUCCESSFULLY.getMessage().formatted(deposit, accountNumberSecond))
+                .getPage(DepositPage.class).open()
+                .verifyBalanceOnAccount(accountNumberFirst, "0")
+                .auth(userSecond, DepositPage.class).open()
                 .verifyBalanceOnAccount(accountNumberSecond, deposit);
 
         List<AccountModel> accounts = getAllAccounts(userFirst);
         accountFirst = accounts.stream()
                 .filter(accountModel -> Objects.equals(accountModel.getAccountNumber(), accountNumberFirst)).findFirst().orElseThrow();
-        assertIsEqualTo(accountFirst.getBalance(), CHECK_FIELD.formatted("balance"), 0f);
+        assertIsEqualTo(accountFirst.getBalance(), CHECK_FIELD.formatted(BALANCE), 0f);
 
         accounts = getAllAccounts(userSecond);
         accountSecond = accounts.stream()
                 .filter(accountModel -> Objects.equals(accountModel.getAccountNumber(), accountNumberSecond)).findFirst().orElseThrow();
-        assertIsEqualTo(accountSecond.getBalance(), CHECK_FIELD.formatted("balance"), parseFloat(deposit));
+        assertIsEqualTo(accountSecond.getBalance(), CHECK_FIELD.formatted(BALANCE), parseFloat(deposit));
     }
 
     @Test
@@ -122,22 +113,22 @@ public class TransferTest extends BaseUITest {
         AccountModel accountSecond = createAccount(user);
         String accountNumberSecond = accountSecond.getAccountNumber();
 
-        new UserDashboard().open().goToTransferMoney()
+        new UserDashboard().open()
+                .goToTransferMoney()
                 .transferAmount(accountNumberFirst, newName, accountNumberSecond, deposit + ",1")
-                .checkAlertMessageAndAccept(TRANSFER_ERROR.getMessage().formatted(deposit, accountNumberSecond));
-
-        //тут я не понял как еще можно через UI проверить баланс аккаунта, кроме как првоерять его через <select>
-        new DepositPage().open().verifyBalanceOnAccount(accountNumberFirst, deposit)
+                .checkAlertMessageAndAccept(TRANSFER_ERROR.getMessage().formatted(deposit, accountNumberSecond))
+                .getPage(DepositPage.class).open()
+                .verifyBalanceOnAccount(accountNumberFirst, deposit)
                 .verifyBalanceOnAccount(accountNumberSecond, "0");
 
         List<AccountModel> accounts = getAllAccounts(user);
         accountFirst = accounts.stream()
                 .filter(accountModel -> Objects.equals(accountModel.getAccountNumber(), accountNumberFirst)).findFirst().orElseThrow();
-        assertIsEqualTo(accountFirst.getBalance(), CHECK_FIELD.formatted("balance"), parseFloat(deposit));
+        assertIsEqualTo(accountFirst.getBalance(), CHECK_FIELD.formatted(BALANCE), parseFloat(deposit));
 
         accountSecond = accounts.stream()
                 .filter(accountModel -> Objects.equals(accountModel.getAccountNumber(), accountNumberSecond)).findFirst().orElseThrow();
-        assertIsEqualTo(accountSecond.getBalance(), CHECK_FIELD.formatted("balance"), 0f);
+        assertIsEqualTo(accountSecond.getBalance(), CHECK_FIELD.formatted(BALANCE), 0f);
     }
 
     @Test
@@ -170,18 +161,18 @@ public class TransferTest extends BaseUITest {
                 .getAllTransaction().stream().filter(transactionElement -> transactionElement.getTransactionType().equals(TRANSFER_IN.toString())).findFirst().orElseThrow()
                 .clickRepeatBtn()
                 .repeatTransfer(accountNumberFirst)
-                .checkAlertMessageAndAccept(REPEAT_TRANSFER_SUCCESSFULLY.getMessage().formatted(deposit, idFirstAccount, idSecondAccount));
-
-        new DepositPage().open().verifyBalanceOnAccount(accountNumberFirst, "0")
+                .checkAlertMessageAndAccept(REPEAT_TRANSFER_SUCCESSFULLY.getMessage().formatted(deposit, idFirstAccount, idSecondAccount))
+                .getPage(DepositPage.class).open()
+                .verifyBalanceOnAccount(accountNumberFirst, "0")
                 .verifyBalanceOnAccount(accountNumberSecond, String.valueOf(parseFloat(deposit) * 2));
 
         List<AccountModel> accounts = getAllAccounts(user);
         accountFirst = accounts.stream()
                 .filter(accountModel -> Objects.equals(accountModel.getAccountNumber(), accountNumberFirst)).findFirst().orElseThrow();
-        assertIsEqualTo(accountFirst.getBalance(), CHECK_FIELD.formatted("balance"), 0f);
+        assertIsEqualTo(accountFirst.getBalance(), CHECK_FIELD.formatted(BALANCE), 0f);
 
         accountSecond = accounts.stream()
                 .filter(accountModel -> Objects.equals(accountModel.getAccountNumber(), accountNumberSecond)).findFirst().orElseThrow();
-        assertIsEqualTo(accountSecond.getBalance(), CHECK_FIELD.formatted("balance"), parseFloat(deposit) * 2);
+        assertIsEqualTo(accountSecond.getBalance(), CHECK_FIELD.formatted(BALANCE), parseFloat(deposit) * 2);
     }
 }

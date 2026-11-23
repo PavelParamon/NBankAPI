@@ -11,8 +11,7 @@ import ui.pages.AlertMessage;
 
 import java.util.Objects;
 
-import static api.assertions.ConstantsAsserts.CHECK_FIELD;
-import static api.assertions.ConstantsAsserts.CHECK_NOT_EXIST;
+import static api.assertions.ConstantsAsserts.*;
 import static api.assertions.ModelsAssert.assertThatModels;
 import static api.steps.AdminSteps.getAllUsers;
 import static common.CommonAssert.assertIsEqualTo;
@@ -29,7 +28,7 @@ public class CreateUserTest extends BaseUITest {
                         .createNewUser(newUser)
                         .checkAlertMessageAndAccept(AlertMessage.USER_CREATED_SUCCESSFULLY.getMessage())
                         .getAllUsers().stream().anyMatch(userBadge -> userBadge.getUsername().equals(newUser.getUsername())),
-                CHECK_FIELD.formatted("username"),
+                CHECK_FIELD.formatted(USERNAME),
                 true);
 
         ProfileModel profileFirstUser = getAllUsers().stream()
@@ -48,12 +47,12 @@ public class CreateUserTest extends BaseUITest {
                         .createNewUser(newUser)
                         .checkAlertMessageAndAccept(AlertMessage.USER_MUST_BE_BETWEEN_3_15_CHARACTERS.getMessage())
                         .getAllUsers().stream().noneMatch(userBadge -> userBadge.getUsername().equals(newUser.getUsername())),
-                CHECK_FIELD.formatted("username"),
+                CHECK_FIELD.formatted(USERNAME),
                 true);
 
         ProfileModel notExistUser = getAllUsers().stream()
                 .filter(profileModel -> Objects.equals(profileModel.getUsername(), newUser.getUsername()))
                 .findFirst().orElse(null);
-        assertIsNull(CHECK_NOT_EXIST.formatted("user"), notExistUser);
+        assertIsNull(CHECK_NOT_EXIST.formatted(USER), notExistUser);
     }
 }

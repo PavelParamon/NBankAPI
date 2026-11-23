@@ -45,6 +45,12 @@ public abstract class BasePage<T extends BasePage> {
         return (T) this;
     }
 
+    public <P extends BasePage> P auth(CreateUserRequest createUserRequest, Class<P> pageClass) {
+        Selenide.open("/");
+        executeJavaScript(SET_AUTH_TOKEN_JS, UserContext.getToken(createUserRequest));
+        return getPage(pageClass);
+    }
+
     public static void auth(CreateUserRequest createUserRequest) {
         Selenide.open("/");
         executeJavaScript(SET_AUTH_TOKEN_JS, UserContext.getToken(createUserRequest));
