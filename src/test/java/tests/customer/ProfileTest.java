@@ -34,6 +34,7 @@ import static steps.AdminSteps.createUser;
 import static steps.AdminSteps.deleteUsersById;
 import static steps.CustomerSteps.getProfile;
 import static steps.CustomerSteps.updateProfile;
+import static utils.ErrorConstants.PROFILE_UPD_SUCCESSFULLY;
 
 public class ProfileTest extends BaseTest {
 
@@ -51,8 +52,8 @@ public class ProfileTest extends BaseTest {
 
         ProfileModel profile = getProfile();
         assertThatModels(profile, createUserResponse).isEqual();
-        assertIsNull(CHECK_NOT_EXIST.formatted("name"), profile.getName());
-        assertHasSize(CHECK_COUNT.formatted("Accounts"), profile.getAccounts(), 0);
+        assertIsNull(CHECK_NOT_EXIST.formatted(NAME), profile.getName());
+        assertHasSize(CHECK_FIELD.formatted(ACCOUNTS), profile.getAccounts(), 0);
     }
 
     @Test
@@ -63,9 +64,9 @@ public class ProfileTest extends BaseTest {
 
         ProfileModel profile = getProfile();
         assertThatModels(profile, createUserResponse).isEqual();
-        assertIsNull(CHECK_NOT_EXIST.formatted("name"), profile.getName());
-        assertHasSize(CHECK_COUNT.formatted("Accounts"), profile.getAccounts(), 1);
-        assertHasSize(CHECK_COUNT.formatted("Transactions"), profile.getAccounts().getFirst().getTransactions(), 0);
+        assertIsNull(CHECK_NOT_EXIST.formatted(NAME), profile.getName());
+        assertHasSize(CHECK_FIELD.formatted(ACCOUNTS), profile.getAccounts(), 1);
+        assertHasSize(CHECK_FIELD.formatted(TRANSACTIONS), profile.getAccounts().getFirst().getTransactions(), 0);
     }
 
     @Test
@@ -79,10 +80,10 @@ public class ProfileTest extends BaseTest {
 
         ProfileModel profile = getProfile();
         assertThatModels(profile, createUserResponse).isEqual();
-        assertIsNull(CHECK_NOT_EXIST.formatted("name"), profile.getName());
-        assertHasSize(CHECK_COUNT.formatted("Accounts"), profile.getAccounts(), 1);
+        assertIsNull(CHECK_NOT_EXIST.formatted(NAME), profile.getName());
+        assertHasSize(CHECK_FIELD.formatted(ACCOUNTS), profile.getAccounts(), 1);
         List<TransactionModel> transactionList = profile.getAccounts().getFirst().getTransactions();
-        assertHasSize(CHECK_COUNT.formatted("Transactions"), transactionList, 1);
+        assertHasSize(CHECK_FIELD.formatted(TRANSACTIONS), transactionList, 1);
         TransactionModel transaction = transactionList.getFirst();
 
         assertTransactionAccount(transaction,
@@ -97,16 +98,16 @@ public class ProfileTest extends BaseTest {
 
         ProfileModel profile = getProfile();
         assertThatModels(profile, createUserResponse).isEqual();
-        assertIsNull(CHECK_NOT_EXIST.formatted("name"), profile.getName());
+        assertIsNull(CHECK_NOT_EXIST.formatted(NAME), profile.getName());
 
         ProfileUpdateRequest profileUpdateRequest = ProfileUpdateRequest.builder()
                 .name(newName)
                 .build();
         ProfileUpdateResponse profileUpdateResponse = updateProfile(profileUpdateRequest);
         profile = getProfile();
-        assertIsEqualTo(profileUpdateResponse.getMessage(), CHECK_FIELD.formatted("Message"), "Profile updated successfully");
+        assertIsEqualTo(profileUpdateResponse.getMessage(), CHECK_FIELD.formatted(MESSAGE), PROFILE_UPD_SUCCESSFULLY.getMessage());
         assertThatModels(profile, profileUpdateResponse.getCustomer()).isEqual();
-        assertIsEqualTo(profile.getName(), CHECK_NOT_EXIST.formatted("name"), newName);
+        assertIsEqualTo(profile.getName(), CHECK_NOT_EXIST.formatted(NAME), newName);
     }
 
     @ParameterizedTest
@@ -120,6 +121,9 @@ public class ProfileTest extends BaseTest {
                 .build();
         new CrudRequesterAsResponse(UPD_PROFILE, userSpec(), badRequestSpec(error))
                 .update(profileUpdateRequest);
+
+        ProfileModel profile = getProfile();
+        assertIsNull(CHECK_NOT_EXIST.formatted(NAME), profile.getName());
     }
 
 }

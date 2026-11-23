@@ -13,7 +13,8 @@ import java.util.Objects;
 
 import static assertions.AccountAssert.assertCreatedAccount;
 import static assertions.CommonAssert.assertHasSize;
-import static assertions.ConstantsAsserts.CHECK_COUNT;
+import static assertions.ConstantsAsserts.ACCOUNTS;
+import static assertions.ConstantsAsserts.CHECK_FIELD;
 import static assertions.ModelsAssert.assertThatModels;
 import static steps.AccountsSteps.createAccount;
 import static steps.AdminSteps.createUser;
@@ -51,18 +52,17 @@ public class CreateAccountTest extends BaseTest {
         assertCreatedAccount(createAccountResponse);
 
         List<AccountModel> accounts = getAllAccounts();
-        assertHasSize(CHECK_COUNT.formatted("Accounts"), accounts, 1);
+        assertHasSize(CHECK_FIELD.formatted(ACCOUNTS), accounts, 1);
         assertThatModels(accounts.getFirst(), createAccountResponse).isEqual();
 
         createAccountResponse = createAccount();
         assertCreatedAccount(createAccountResponse);
         accounts = getAllAccounts();
-        assertHasSize(CHECK_COUNT.formatted("Accounts"), accounts, 2);
+        assertHasSize(CHECK_FIELD.formatted(ACCOUNTS), accounts, 2);
         String secondAccountNumber = createAccountResponse.getAccountNumber();
         AccountModel secondAccount = accounts.stream()
                 .filter(accountModel -> Objects.equals(accountModel.getAccountNumber(), secondAccountNumber))
                 .findFirst().orElseThrow();
         assertThatModels(secondAccount, createAccountResponse).isEqual();
-
     }
 }

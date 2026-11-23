@@ -16,7 +16,7 @@ import java.util.List;
 
 import static assertions.AccountAssert.assertTransactionAccount;
 import static assertions.CommonAssert.assertHasSize;
-import static assertions.ConstantsAsserts.CHECK_COUNT;
+import static assertions.ConstantsAsserts.*;
 import static assertions.ModelsAssert.assertThatModels;
 import static dto.account.TypeTransaction.DEPOSIT;
 import static steps.AccountsSteps.createAccount;
@@ -58,23 +58,23 @@ public class GetUsersTest extends BaseTest {
                 .filter(profileModel -> profileModel.getId() == createUserFirstResponse.getId())
                 .findFirst().orElseThrow();
         assertThatModels(profileFirstUser, createUserFirstResponse).isEqual();
-        assertHasSize(CHECK_COUNT.formatted("Accounts"), profileFirstUser.getAccounts(), 0);
+        assertHasSize(CHECK_FIELD.formatted(ACCOUNTS), profileFirstUser.getAccounts(), 0);
 
         ProfileModel profileSecondUser = profiles.stream()
                 .filter(profileModel -> profileModel.getId() == createUserSecondResponse.getId())
                 .findFirst().orElseThrow();
         assertThatModels(profileSecondUser, createUserSecondResponse).isEqual();
-        assertHasSize(CHECK_COUNT.formatted("Accounts"), profileSecondUser.getAccounts(), 1);
+        assertHasSize(CHECK_FIELD.formatted(ACCOUNTS), profileSecondUser.getAccounts(), 1);
         assertThatModels(accountSecondUser, profileSecondUser.getAccounts().getFirst()).isEqual();
 
         ProfileModel profileThirdUser = profiles.stream()
                 .filter(profileModel -> profileModel.getId() == createUserThirdResponse.getId())
                 .findFirst().orElseThrow();
         assertThatModels(profileThirdUser, createUserThirdResponse).isEqual();
-        assertHasSize(CHECK_COUNT.formatted("Accounts"), profileThirdUser.getAccounts(), 1);
+        assertHasSize(CHECK_FIELD.formatted(ACCOUNTS), profileThirdUser.getAccounts(), 1);
         assertThatModels(accountThirdUser, profileThirdUser.getAccounts().getFirst()).isEqual();
         accountThirdUser = profileThirdUser.getAccounts().getFirst();
-        assertHasSize(CHECK_COUNT.formatted("Transaction"), accountThirdUser.getTransactions(), 1);
+        assertHasSize(CHECK_COUNT.formatted(TRANSACTIONS), accountThirdUser.getTransactions(), 1);
         assertTransactionAccount(accountThirdUser.getTransactions().getFirst(),
                 new ExpectedTransaction(deposit, DEPOSIT, expectedDate, accountThirdUser.getId()));
     }

@@ -19,8 +19,11 @@ import static specs.RequestSpecs.adminSpec;
 import static specs.ResponseSpecs.notFoundSpec;
 import static steps.AdminSteps.createUser;
 import static steps.AdminSteps.deleteUsersById;
+import static utils.ErrorConstants.USER_DELETED_SUCCESSFULLY;
+import static utils.ErrorConstants.USER_NOT_FOUND;
 
 public class DeleteUserTest extends BaseTest {
+
     @Test
     public void deleteUserTest() {
         CreateUserRequest createUserRequest = RandomModelGenerator.generate(CreateUserRequest.class);
@@ -29,7 +32,7 @@ public class DeleteUserTest extends BaseTest {
 
         long userId = createUserResponse.getId();
         ValidatableResponse response = deleteUsersById(userId);
-        assertResponseBodyIsEqual(response, "User with ID %s deleted successfully.".formatted(userId));
+        assertResponseBodyIsEqual(response, USER_DELETED_SUCCESSFULLY.getMessage().formatted(userId));
     }
 
     @CsvSource({
@@ -37,8 +40,9 @@ public class DeleteUserTest extends BaseTest {
     })
     @ParameterizedTest
     public void deleteNotExistsUserTest(String userId) {
-        new CrudRequesterAsResponse(DELETE_USER, adminSpec(), notFoundSpec("Error: User with ID %s not found.".formatted(userId)))
-                .delete(Map.of("id", userId));
+        final String PARAM_FOR_DELETE_USER = "id";
+        new CrudRequesterAsResponse(DELETE_USER, adminSpec(), notFoundSpec(USER_NOT_FOUND.getMessage().formatted(userId)))
+                .delete(Map.of(PARAM_FOR_DELETE_USER, userId));
         ;
     }
 }

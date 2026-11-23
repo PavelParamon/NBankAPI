@@ -12,6 +12,7 @@ import specs.UserContext;
 import java.util.List;
 import java.util.Map;
 
+import static org.apache.http.HttpHeaders.AUTHORIZATION;
 import static requests.endpoints.Endpoints.*;
 import static specs.RequestSpecs.adminSpec;
 import static specs.RequestSpecs.unauthSpec;
@@ -29,7 +30,7 @@ public abstract class AdminSteps {
                 .build();
 
         UserContext.setToken(new CrudRequesterAsResponse(LOGIN, unauthSpec(), successSpec())
-                .post(loginUserRequest).extract().header("Authorization"));
+                .post(loginUserRequest).extract().header(AUTHORIZATION));
 
         return createUserResponse;
     }

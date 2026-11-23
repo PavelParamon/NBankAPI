@@ -18,7 +18,7 @@ import java.util.List;
 import static assertions.AccountAssert.assertAccount;
 import static assertions.AccountAssert.assertTransactionAccount;
 import static assertions.CommonAssert.assertHasSize;
-import static assertions.ConstantsAsserts.CHECK_COUNT;
+import static assertions.ConstantsAsserts.*;
 import static dto.account.TypeTransaction.DEPOSIT;
 import static steps.AccountsSteps.createAccount;
 import static steps.AccountsSteps.depositAccount;
@@ -41,13 +41,13 @@ public class AccountsTest extends BaseTest {
         createUserResponse = createUser(createUserRequest);
 
         List<AccountModel> accounts = getAllAccounts();
-        assertHasSize(CHECK_COUNT.formatted("Accounts"), accounts, 0);
+        assertHasSize(CHECK_FIELD.formatted(ACCOUNTS), accounts, 0);
 
         AccountModel account = createAccount();
 
         accounts = getAllAccounts();
-        assertHasSize(CHECK_COUNT.formatted("Accounts"), accounts, 1);
-        assertHasSize(CHECK_COUNT.formatted("Transactions"), accounts.getFirst().getTransactions(), 0);
+        assertHasSize(CHECK_FIELD.formatted(ACCOUNTS), accounts, 1);
+        assertHasSize(CHECK_FIELD.formatted(TRANSACTIONS), accounts.getFirst().getTransactions(), 0);
 
         long idAccount = account.getId();
         float deposit = 100f;
@@ -57,7 +57,7 @@ public class AccountsTest extends BaseTest {
         account = accounts.getFirst();
         assertAccount(account,
                 new ExpectedAccount(account.getId(), account.getAccountNumber()));
-        assertHasSize(CHECK_COUNT.formatted("Transactions"), accounts.getFirst().getTransactions(), 1);
+        assertHasSize(CHECK_FIELD.formatted(TRANSACTIONS), accounts.getFirst().getTransactions(), 1);
 
         TransactionModel transaction= accounts.getFirst().getTransactions().getFirst();
         assertTransactionAccount(transaction,
@@ -65,6 +65,6 @@ public class AccountsTest extends BaseTest {
 
         createAccount();
         accounts = getAllAccounts();
-        assertHasSize(CHECK_COUNT.formatted("Accounts"), accounts, 2);
+        assertHasSize(CHECK_FIELD.formatted(ACCOUNTS), accounts, 2);
     }
 }

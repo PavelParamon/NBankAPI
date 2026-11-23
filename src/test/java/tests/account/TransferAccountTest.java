@@ -23,6 +23,7 @@ import java.util.List;
 
 import static assertions.AccountAssert.*;
 import static assertions.CommonAssert.assertIsEqualTo;
+import static assertions.ConstantsAsserts.BALANCE;
 import static assertions.ConstantsAsserts.CHECK_FIELD;
 import static dto.account.TypeTransaction.TRANSFER_IN;
 import static dto.account.TypeTransaction.TRANSFER_OUT;
@@ -34,6 +35,7 @@ import static steps.AdminSteps.createUser;
 import static steps.AdminSteps.deleteUsersById;
 import static steps.AuthSteps.login;
 import static steps.CustomerSteps.getAllAccounts;
+import static utils.ErrorConstants.INVALID_TRANSFER;
 
 public class TransferAccountTest extends BaseTest {
 
@@ -65,13 +67,13 @@ public class TransferAccountTest extends BaseTest {
         long idFirstAccount = accountFirstUser.getId();
         accountFirstUser = depositAccount(idFirstAccount, depositAmount);
         accountFirstUser = depositAccount(idFirstAccount, depositAmount);
-        assertIsEqualTo(accountFirstUser.getBalance(), CHECK_FIELD.formatted("balance"), transferAmount);
+        assertIsEqualTo(accountFirstUser.getBalance(), CHECK_FIELD.formatted(BALANCE), transferAmount);
 
         CreateUserRequest createUserSecondRequest = RandomModelGenerator.generate(CreateUserRequest.class);
         createSecondUserResponse= createUser(createUserSecondRequest);
         AccountModel accountSecondUser = createAccount();
         long idSecondAccount = accountSecondUser.getId();
-        assertIsEqualTo(accountSecondUser.getBalance(), CHECK_FIELD.formatted("balance"), 0f);
+        assertIsEqualTo(accountSecondUser.getBalance(), CHECK_FIELD.formatted(BALANCE), 0f);
 
         login(createUserFirstRequest);
 
@@ -85,7 +87,7 @@ public class TransferAccountTest extends BaseTest {
         assertTransferToAccount(transferModelRequest, transferAmountResponse);
 
         accountFirstUser = getAllAccounts().getFirst();
-        assertIsEqualTo(accountFirstUser.getBalance(), CHECK_FIELD.formatted("balance"), 0f);
+        assertIsEqualTo(accountFirstUser.getBalance(), CHECK_FIELD.formatted(BALANCE), 0f);
         assertAccount(accountFirstUser, new ExpectedAccount(accountFirstUser.getId(), accountFirstUser.getAccountNumber()));
 
         TransactionModel transactionOut = accountFirstUser.getTransactions().stream()
@@ -103,7 +105,7 @@ public class TransferAccountTest extends BaseTest {
         login(createUserSecondRequest);
         accountSecondUser = getAllAccounts().getFirst();
 
-        assertIsEqualTo(accountSecondUser.getBalance(), CHECK_FIELD.formatted("balance"), transferAmount);
+        assertIsEqualTo(accountSecondUser.getBalance(), CHECK_FIELD.formatted(BALANCE), transferAmount);
         assertAccount(accountSecondUser, new ExpectedAccount(accountSecondUser.getId(), accountSecondUser.getAccountNumber()));
 
         TransactionModel transactionIn = accountSecondUser.getTransactions().stream()
@@ -128,11 +130,11 @@ public class TransferAccountTest extends BaseTest {
         AccountModel firstAccount = createAccount();
         long idFirstAccount = firstAccount.getId();
         firstAccount = depositAccount(idFirstAccount, amount);
-        assertIsEqualTo(firstAccount.getBalance(), CHECK_FIELD.formatted("balance"), amount);
+        assertIsEqualTo(firstAccount.getBalance(), CHECK_FIELD.formatted(BALANCE), amount);
 
         AccountModel secondAccount = createAccount();
         long idSecondAccount = secondAccount.getId();
-        assertIsEqualTo(secondAccount.getBalance(), CHECK_FIELD.formatted("balance"), 0f);
+        assertIsEqualTo(secondAccount.getBalance(), CHECK_FIELD.formatted(BALANCE), 0f);
 
         TransferModelRequest transferModelRequest = TransferModelRequest.builder()
                 .senderAccountId(idFirstAccount)
@@ -146,7 +148,7 @@ public class TransferAccountTest extends BaseTest {
         firstAccount = getAllAccounts().stream()
                 .filter(accountModel -> accountModel.getId() == idFirstAccount).findFirst().orElseThrow();
 
-        assertIsEqualTo(firstAccount.getBalance(), CHECK_FIELD.formatted("balance"), 0f);
+        assertIsEqualTo(firstAccount.getBalance(), CHECK_FIELD.formatted(BALANCE), 0f);
         assertAccount(firstAccount, new ExpectedAccount(firstAccount.getId(), firstAccount.getAccountNumber()));
 
         TransactionModel transactionOut = firstAccount.getTransactions().stream()
@@ -160,7 +162,7 @@ public class TransferAccountTest extends BaseTest {
                 .filter(accountModel -> accountModel.getId() == idSecondAccount).findFirst().orElseThrow();
         ;
 
-        assertIsEqualTo(secondAccount.getBalance(), CHECK_FIELD.formatted("balance"), amount);
+        assertIsEqualTo(secondAccount.getBalance(), CHECK_FIELD.formatted(BALANCE), amount);
         assertAccount(secondAccount, new ExpectedAccount(secondAccount.getId(), secondAccount.getAccountNumber()));
 
         TransactionModel transactionIn = secondAccount.getTransactions().stream()
@@ -189,6 +191,14 @@ public class TransferAccountTest extends BaseTest {
 
         new CrudRequesterAsResponse(TRANSFER, userSpec(), badRequestSpec(error))
                 .post(transferModelRequest);
+
+        firstAccount = getAllAccounts().stream()
+                .filter(accountModel -> accountModel.getId() == idFirstAccount).findFirst().orElseThrow();
+        assertIsEqualTo(firstAccount.getBalance(), CHECK_FIELD.formatted(BALANCE), 0f);
+
+        secondAccount = getAllAccounts().stream()
+                .filter(accountModel -> accountModel.getId() == idSecondAccount).findFirst().orElseThrow();
+        assertIsEqualTo(secondAccount.getBalance(), CHECK_FIELD.formatted(BALANCE), 0f);
     }
 
     @Test
@@ -200,7 +210,7 @@ public class TransferAccountTest extends BaseTest {
         AccountModel firstAccount = createAccount();
         long idFirstAccount = firstAccount.getId();
         firstAccount = depositAccount(idFirstAccount, amount);
-        assertIsEqualTo(firstAccount.getBalance(), CHECK_FIELD.formatted("balance"), amount);
+        assertIsEqualTo(firstAccount.getBalance(), CHECK_FIELD.formatted(BALANCE), amount);
 
         AccountModel secondAccount = createAccount();
         long idSecondAccount = secondAccount.getId();
@@ -211,8 +221,16 @@ public class TransferAccountTest extends BaseTest {
                 .amount(amount + 0.01f)
                 .build();
 
-        new CrudRequesterAsResponse(TRANSFER, userSpec(), badRequestSpec("Invalid transfer: insufficient funds or invalid accounts"))
+        new CrudRequesterAsResponse(TRANSFER, userSpec(), badRequestSpec(INVALID_TRANSFER.getMessage()))
                 .post(transferModelRequest);
+
+        firstAccount = getAllAccounts().stream()
+                .filter(accountModel -> accountModel.getId() == idFirstAccount).findFirst().orElseThrow();
+        assertIsEqualTo(firstAccount.getBalance(), CHECK_FIELD.formatted(BALANCE), amount);
+
+        secondAccount = getAllAccounts().stream()
+                .filter(accountModel -> accountModel.getId() == idSecondAccount).findFirst().orElseThrow();
+        assertIsEqualTo(secondAccount.getBalance(), CHECK_FIELD.formatted(BALANCE), 0f);
     }
 
     @Test
@@ -224,7 +242,7 @@ public class TransferAccountTest extends BaseTest {
         AccountModel firstAccount = createAccount();
         long idFirstAccount = firstAccount.getId();
         firstAccount = depositAccount(idFirstAccount, amount);
-        assertIsEqualTo(firstAccount.getBalance(), CHECK_FIELD.formatted("balance"), amount);
+        assertIsEqualTo(firstAccount.getBalance(), CHECK_FIELD.formatted(BALANCE), amount);
 
         TransferModelRequest transferModelRequest = TransferModelRequest.builder()
                 .senderAccountId(idFirstAccount)
@@ -232,7 +250,11 @@ public class TransferAccountTest extends BaseTest {
                 .amount(amount)
                 .build();
 
-        new CrudRequesterAsResponse(TRANSFER, userSpec(), badRequestSpec("Invalid transfer: insufficient funds or invalid accounts"))
+        new CrudRequesterAsResponse(TRANSFER, userSpec(), badRequestSpec(INVALID_TRANSFER.getMessage()))
                 .post(transferModelRequest);
+
+        firstAccount = getAllAccounts().stream()
+                .filter(accountModel -> accountModel.getId() == idFirstAccount).findFirst().orElseThrow();
+        assertIsEqualTo(firstAccount.getBalance(), CHECK_FIELD.formatted(BALANCE), amount);
     }
 }

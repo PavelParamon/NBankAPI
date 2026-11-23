@@ -7,6 +7,7 @@ import requests.requesters.CrudRequesterAsModel;
 import requests.requesters.CrudRequesterAsResponse;
 import specs.UserContext;
 
+import static org.apache.http.HttpHeaders.AUTHORIZATION;
 import static requests.endpoints.Endpoints.LOGIN;
 import static specs.RequestSpecs.unauthSpec;
 import static specs.ResponseSpecs.successSpec;
@@ -24,6 +25,6 @@ public abstract class AuthSteps {
                 .build();
 
         UserContext.setToken(new CrudRequesterAsResponse(LOGIN, unauthSpec(), successSpec())
-                .post(loginUserRequest).extract().header("Authorization"));
+                .post(loginUserRequest).extract().header(AUTHORIZATION));
     }
 }

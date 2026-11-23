@@ -5,6 +5,8 @@ import io.restassured.specification.ResponseSpecification;
 import org.apache.http.HttpStatus;
 import org.hamcrest.Matchers;
 
+import static org.apache.http.HttpHeaders.AUTHORIZATION;
+
 public class ResponseSpecs {
     private ResponseSpecs() {
     }
@@ -43,6 +45,7 @@ public class ResponseSpecs {
         return defaultResponseBuilder()
                 .expectStatusCode(HttpStatus.SC_UNAUTHORIZED)
                 .expectBody(errorKey, Matchers.equalTo(errorMessage))
+                .expectHeader(AUTHORIZATION, Matchers.emptyOrNullString())
                 .build();
     }
 

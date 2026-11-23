@@ -14,6 +14,7 @@ import utils.RandomModelGenerator;
 
 import static assertions.CommonAssert.assertIsEqualTo;
 import static assertions.ConstantsAsserts.CHECK_FIELD;
+import static assertions.ConstantsAsserts.ROLE;
 import static assertions.ModelsAssert.assertThatModels;
 import static requests.endpoints.Endpoints.LOGIN;
 import static specs.RequestSpecs.unauthSpec;
@@ -21,6 +22,8 @@ import static specs.ResponseSpecs.unAuthSpec;
 import static steps.AdminSteps.createUser;
 import static steps.AdminSteps.deleteUsersById;
 import static steps.AuthSteps.login;
+import static utils.AuthConstants.*;
+import static utils.ErrorConstants.INVALID_CRED;
 
 
 public class LoginUserTest extends BaseTest {
@@ -40,13 +43,13 @@ public class LoginUserTest extends BaseTest {
     @Test
     public void adminGetTokenTest() {
         LoginUserRequest loginUserRequest = LoginUserRequest.builder()
-                .username("admin")
-                .password("admin")
+                .username(ADMIN.getUsername())
+                .password(ADMIN.getPassword())
                 .build();
 
         LoginUserResponse loginUserResponse = login(loginUserRequest);
         assertThatModels(loginUserRequest, loginUserResponse).isEqual();
-        assertIsEqualTo(loginUserResponse.getRole(), CHECK_FIELD.formatted("role"), UserRole.ADMIN.name());
+        assertIsEqualTo(loginUserResponse.getRole(), CHECK_FIELD.formatted(ROLE), UserRole.ADMIN.name());
     }
 
     @Test
@@ -61,17 +64,17 @@ public class LoginUserTest extends BaseTest {
         LoginUserResponse loginUserResponse = login(loginUserRequest);
 
         assertThatModels(loginUserRequest, loginUserResponse).isEqual();
-        assertIsEqualTo(loginUserResponse.getRole(), CHECK_FIELD.formatted("role"), UserRole.USER.name());
+        assertIsEqualTo(loginUserResponse.getRole(), CHECK_FIELD.formatted(ROLE), UserRole.USER.name());
     }
 
     @Test
     public void negativeGetTokenTest() {
         LoginUserRequest loginUserRequest = LoginUserRequest.builder()
-                .username("notExistName")
-                .password("notExistPassword123%")
+                .username(NOT_EXIST_USER.getUsername())
+                .password(NOT_EXIST_USER.getPassword())
                 .build();
 
-        new CrudRequesterAsResponse(LOGIN, unauthSpec(), unAuthSpec("error", "Invalid username or password"))
+        new CrudRequesterAsResponse(LOGIN, unauthSpec(), unAuthSpec(INVALID_CRED.getErrorKey(), INVALID_CRED.getMessage()))
                 .post(loginUserRequest);
     }
 }

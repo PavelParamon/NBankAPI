@@ -11,12 +11,15 @@ import requests.requesters.CrudRequesterAsResponse;
 import tests.BaseTest;
 import utils.RandomModelGenerator;
 
+import static assertions.CommonAssert.assertHasSize;
+import static assertions.ConstantsAsserts.CHECK_FIELD;
+import static assertions.ConstantsAsserts.USERS;
 import static assertions.ModelsAssert.assertThatModels;
 import static requests.endpoints.Endpoints.CREATE_USER;
 import static specs.RequestSpecs.adminSpec;
 import static specs.ResponseSpecs.badRequestSpec;
-import static steps.AdminSteps.createUser;
-import static steps.AdminSteps.deleteUsersById;
+import static steps.AdminSteps.*;
+import static utils.ErrorConstants.USER_ALREADY_EXIST;
 
 public class CreateUserTest extends BaseTest {
 
@@ -51,13 +54,16 @@ public class CreateUserTest extends BaseTest {
 
         new CrudRequesterAsResponse(CREATE_USER, adminSpec(), badRequestSpec(keyError, errorMessage))
                 .post(createUserRequest);
+        assertHasSize(CHECK_FIELD.formatted(USERS), getAllUsers(), 0);
     }
 
     @Test
     public void createDuplicateUserTest() {
         CreateUserRequest createUserRequest = RandomModelGenerator.generate(CreateUserRequest.class);
         createUserResponse = createUser(createUserRequest);
-        new CrudRequesterAsResponse(CREATE_USER, adminSpec(), badRequestSpec("Error: Username '%s' already exists.".formatted(createUserRequest.getUsername())))
+        assertHasSize(CHECK_FIELD.formatted(USERS), getAllUsers(), 1);
+        new CrudRequesterAsResponse(CREATE_USER, adminSpec(), badRequestSpec(USER_ALREADY_EXIST.getMessage().formatted(createUserRequest.getUsername())))
                 .post(createUserRequest);
+        assertHasSize(CHECK_FIELD.formatted(USERS), getAllUsers(), 1);
     }
 }

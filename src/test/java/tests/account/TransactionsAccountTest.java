@@ -28,11 +28,13 @@ import static specs.ResponseSpecs.forbiddenSpec;
 import static steps.AccountsSteps.*;
 import static steps.AdminSteps.createUser;
 import static steps.AdminSteps.deleteUsersById;
+import static utils.ErrorConstants.DO_NOT_HAVE_PERMISSION;
 
 public class TransactionsAccountTest extends BaseTest {
 
     private CreateUserResponse createFirstUserResponse;
     private CreateUserResponse createSecondUserResponse;
+    private final String PARAM_GET_TRANSACTION = "id";
 
     @AfterEach
     void afterEach(TestInfo testInfo) {
@@ -109,8 +111,8 @@ public class TransactionsAccountTest extends BaseTest {
         CreateUserRequest createUserRequest = RandomModelGenerator.generate(CreateUserRequest.class);
         createFirstUserResponse = createUser(createUserRequest);
 
-        new CrudRequesterAsResponse(TRANSACTIONS, userSpec(), forbiddenSpec("You do not have permission to access this account"))
-                .get(Map.of("id", String.valueOf(99999999L)));
+        new CrudRequesterAsResponse(TRANSACTIONS, userSpec(), forbiddenSpec(DO_NOT_HAVE_PERMISSION.getMessage()))
+                .get(Map.of(PARAM_GET_TRANSACTION, String.valueOf(99999999L)));
     }
 
     @Test
@@ -124,7 +126,7 @@ public class TransactionsAccountTest extends BaseTest {
         createSecondUserResponse = createUser(createUserSecondRequest);
         createAccount();
 
-        new CrudRequesterAsResponse(TRANSACTIONS, userSpec(), forbiddenSpec("You do not have permission to access this account"))
-                .get(Map.of("id", String.valueOf(idFirstUserAccount)));
+        new CrudRequesterAsResponse(TRANSACTIONS, userSpec(), forbiddenSpec(DO_NOT_HAVE_PERMISSION.getMessage()))
+                .get(Map.of(PARAM_GET_TRANSACTION, String.valueOf(idFirstUserAccount)));
     }
 }

@@ -22,7 +22,8 @@ import java.time.ZoneOffset;
 import static assertions.AccountAssert.assertAccount;
 import static assertions.AccountAssert.assertTransactionAccount;
 import static assertions.CommonAssert.assertHasSize;
-import static assertions.ConstantsAsserts.CHECK_COUNT;
+import static assertions.CommonAssert.assertIsEqualTo;
+import static assertions.ConstantsAsserts.*;
 import static dto.account.TypeTransaction.DEPOSIT;
 import static specs.RequestSpecs.userSpec;
 import static specs.ResponseSpecs.badRequestSpec;
@@ -31,6 +32,9 @@ import static steps.AccountsSteps.createAccount;
 import static steps.AccountsSteps.depositAccount;
 import static steps.AdminSteps.createUser;
 import static steps.AdminSteps.deleteUsersById;
+import static steps.AuthSteps.login;
+import static steps.CustomerSteps.getAllAccounts;
+import static utils.ErrorConstants.UNAUTHORIZED_ACCESS;
 
 public class DepositAccountTest extends BaseTest {
 
@@ -68,7 +72,7 @@ public class DepositAccountTest extends BaseTest {
         assertTransactionAccount(accountAfterDeposits.getTransactions().getLast(),
                 new ExpectedTransaction(deposit, DEPOSIT, expectedDate, account.getId()));
 
-        assertHasSize(CHECK_COUNT.formatted("Transactions"), accountAfterDeposits.getTransactions(), 2);
+        assertHasSize(CHECK_FIELD.formatted(TRANSACTIONS), accountAfterDeposits.getTransactions(), 2);
     }
 
     @ParameterizedTest
@@ -77,6 +81,7 @@ public class DepositAccountTest extends BaseTest {
         CreateUserRequest createUserRequest = RandomModelGenerator.generate(CreateUserRequest.class);
         createFirstUserResponse = createUser(createUserRequest);
         AccountModel account = createAccount();
+        long idAccount = account.getId();
 
         DepositRequest depositRequest = DepositRequest.builder()
                 .id(account.getId())
@@ -84,6 +89,10 @@ public class DepositAccountTest extends BaseTest {
                 .build();
         new CrudRequesterAsResponse(Endpoints.DEPOSIT, userSpec(), badRequestSpec(errorMessage))
                 .post(depositRequest);
+
+        account = getAllAccounts().stream()
+                .filter(accountModel -> accountModel.getId() == idAccount).findFirst().orElseThrow();
+        assertIsEqualTo(account.getBalance(), CHECK_FIELD.formatted(BALANCE), 0f);
     }
 
     @Test
@@ -95,8 +104,10 @@ public class DepositAccountTest extends BaseTest {
                 .id(9999999999L)
                 .balance(1F)
                 .build();
-        new CrudRequesterAsResponse(Endpoints.DEPOSIT, userSpec(), forbiddenSpec("Unauthorized access to account"))
+        new CrudRequesterAsResponse(Endpoints.DEPOSIT, userSpec(), forbiddenSpec(UNAUTHORIZED_ACCESS.getMessage()))
                 .post(depositRequest);
+
+        assertHasSize(CHECK_FIELD.formatted(ACCOUNTS), getAllAccounts(), 0);
     }
 
     @Test
@@ -108,13 +119,23 @@ public class DepositAccountTest extends BaseTest {
 
         CreateUserRequest createUserSecondRequest = RandomModelGenerator.generate(CreateUserRequest.class);
         createSecondUserResponse = createUser(createUserSecondRequest);
-        createAccount();
+        AccountModel accountSecondUser = createAccount();
+        long idSecondAccount = accountSecondUser.getId();
 
         DepositRequest depositRequest = DepositRequest.builder()
                 .id(idFirstAccount)
                 .balance(1F)
                 .build();
-        new CrudRequesterAsResponse(Endpoints.DEPOSIT, userSpec(), forbiddenSpec("Unauthorized access to account"))
+        new CrudRequesterAsResponse(Endpoints.DEPOSIT, userSpec(), forbiddenSpec(UNAUTHORIZED_ACCESS.getMessage()))
                 .post(depositRequest);
+
+        accountSecondUser = getAllAccounts().stream()
+                .filter(accountModel -> accountModel.getId() == idSecondAccount).findFirst().orElseThrow();
+        assertIsEqualTo(accountSecondUser.getBalance(), CHECK_FIELD.formatted(BALANCE), 0f);
+
+        login(createUserFirstRequest);
+        accountFirstUser = getAllAccounts().stream()
+                .filter(accountModel -> accountModel.getId() == idFirstAccount).findFirst().orElseThrow();
+        assertIsEqualTo(accountFirstUser.getBalance(), CHECK_FIELD.formatted(BALANCE), 0f);
     }
 }

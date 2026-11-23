@@ -9,6 +9,8 @@ import io.restassured.specification.RequestSpecification;
 
 import java.util.List;
 
+import static org.apache.http.HttpHeaders.AUTHORIZATION;
+
 public class RequestSpecs {
     private RequestSpecs() {
     }
@@ -29,7 +31,7 @@ public class RequestSpecs {
 
     public static RequestSpecification adminSpec() {
         return defaultRequestSpec()
-                .addHeader("Authorization", Config.getProperty("admin.token"))
+                .addHeader(AUTHORIZATION, Config.getProperty("admin.token"))
                 .build();
     }
 
@@ -38,7 +40,7 @@ public class RequestSpecs {
             throw new IllegalStateException("User is not authenticated. Authentication token is missing.");
         } else
             return defaultRequestSpec()
-                    .addHeader("Authorization", UserContext.getToken())
+                    .addHeader(AUTHORIZATION, UserContext.getToken())
                     .build();
     }
 }
