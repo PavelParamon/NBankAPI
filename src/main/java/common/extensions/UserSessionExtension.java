@@ -7,7 +7,6 @@ import common.storage.UserContext;
 import org.junit.jupiter.api.extension.AfterEachCallback;
 import org.junit.jupiter.api.extension.BeforeEachCallback;
 import org.junit.jupiter.api.extension.ExtensionContext;
-import ui.pages.BasePage;
 
 import java.util.LinkedList;
 import java.util.List;
@@ -29,9 +28,6 @@ public class UserSessionExtension implements BeforeEachCallback, AfterEachCallba
                 createUser(createUserRequest);
                 users.add(createUserRequest);
             }
-
-            int authAsUser = annotation.authAsNumberUser();
-            BasePage.auth(users.get(authAsUser - 1));
         }
     }
 

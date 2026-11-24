@@ -2,25 +2,32 @@ package tests.api.admin;
 
 import api.dto.admin.CreateUserRequest;
 import api.dto.admin.CreateUserResponse;
+import api.requests.requesters.CrudRequesterAsResponse;
+import api.utils.RandomModelGenerator;
 import io.restassured.response.ValidatableResponse;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import api.requests.requesters.CrudRequesterAsResponse;
 import tests.api.BaseTest;
-import api.utils.RandomModelGenerator;
 
 import java.util.Map;
 
-import static common.CommonAssert.assertResponseBodyIsEqual;
 import static api.assertions.ModelsAssert.assertThatModels;
 import static api.requests.endpoints.Endpoints.DELETE_USER;
 import static api.specs.RequestSpecs.adminSpec;
 import static api.specs.ResponseSpecs.notFoundSpec;
 import static api.steps.AdminSteps.createUser;
 import static api.steps.AdminSteps.deleteUsersById;
+import static common.CommonAssert.assertResponseBodyIsEqual;
+import static common.storage.UserContext.clearToken;
 
 public class DeleteUserTest extends BaseTest {
+    @AfterEach
+    void clearContext(){
+        clearToken();
+    }
+
     @Test
     public void deleteUserTest() {
         CreateUserRequest createUserRequest = RandomModelGenerator.generate(CreateUserRequest.class);

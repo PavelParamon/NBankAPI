@@ -7,21 +7,19 @@ import api.dto.account.customer.ProfileUpdateRequest;
 import api.dto.account.customer.ProfileUpdateResponse;
 import api.dto.account.expected.ExpectedTransaction;
 import api.dto.admin.CreateUserRequest;
-import api.dto.admin.CreateUserResponse;
-import org.junit.jupiter.api.AfterEach;
+import api.requests.requesters.CrudRequesterAsResponse;
+import common.annotations.UserSession;
+import common.storage.UserContext;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
-import api.requests.requesters.CrudRequesterAsResponse;
 import tests.api.BaseTest;
-import api.utils.RandomModelGenerator;
 
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
 
 import static api.assertions.AccountAssert.assertTransactionAccount;
-import static common.CommonAssert.*;
 import static api.assertions.ConstantsAsserts.*;
 import static api.assertions.ModelsAssert.assertThatModels;
 import static api.dto.account.TypeTransaction.DEPOSIT;
@@ -30,55 +28,48 @@ import static api.specs.RequestSpecs.userSpec;
 import static api.specs.ResponseSpecs.badRequestSpec;
 import static api.steps.AccountsSteps.createAccount;
 import static api.steps.AccountsSteps.depositAccount;
-import static api.steps.AdminSteps.createUser;
-import static api.steps.AdminSteps.deleteUsersById;
 import static api.steps.CustomerSteps.getProfile;
 import static api.steps.CustomerSteps.updateProfile;
+import static common.CommonAssert.*;
 
 public class ProfileTest extends BaseTest {
-
-    private CreateUserResponse createUserResponse;
-
-    @AfterEach
-    void afterEach() {
-        deleteUsersById(createUserResponse.getId());
-    }
+    
 
     @Test
+    @UserSession
     public void checkEmptyProfileTest() {
-        CreateUserRequest createUserRequest = RandomModelGenerator.generate(CreateUserRequest.class);
-        createUserResponse = createUser(createUserRequest);
+        CreateUserRequest createUserRequest = UserContext.getUser(1);
 
         ProfileModel profile = getProfile(createUserRequest);
-        assertThatModels(profile, createUserResponse).isEqual();
+        assertThatModels(profile, createUserRequest).isEqual();
         assertIsNull(CHECK_NOT_EXIST.formatted("name"), profile.getName());
         assertHasSize(CHECK_COUNT.formatted("Accounts"), profile.getAccounts(), 0);
     }
 
     @Test
+    @UserSession
     public void checkProfileWithEmptyAccountTest() {
-        CreateUserRequest createUserRequest = RandomModelGenerator.generate(CreateUserRequest.class);
-        createUserResponse = createUser(createUserRequest);
+        CreateUserRequest createUserRequest = UserContext.getUser(1);
         createAccount(createUserRequest);
 
         ProfileModel profile = getProfile(createUserRequest);
-        assertThatModels(profile, createUserResponse).isEqual();
+        assertThatModels(profile, createUserRequest).isEqual();
         assertIsNull(CHECK_NOT_EXIST.formatted("name"), profile.getName());
         assertHasSize(CHECK_COUNT.formatted("Accounts"), profile.getAccounts(), 1);
         assertHasSize(CHECK_COUNT.formatted("Transactions"), profile.getAccounts().getFirst().getTransactions(), 0);
     }
 
     @Test
+    @UserSession
     public void checkProfileWithTransactionTest() {
-        CreateUserRequest createUserRequest = RandomModelGenerator.generate(CreateUserRequest.class);
-        createUserResponse = createUser(createUserRequest);
+        CreateUserRequest createUserRequest = UserContext.getUser(1);
         AccountModel account = createAccount(createUserRequest);
         long idAccount = account.getId();
         float deposit = 100f;
         depositAccount(createUserRequest, idAccount, deposit);
 
         ProfileModel profile = getProfile(createUserRequest);
-        assertThatModels(profile, createUserResponse).isEqual();
+        assertThatModels(profile, createUserRequest).isEqual();
         assertIsNull(CHECK_NOT_EXIST.formatted("name"), profile.getName());
         assertHasSize(CHECK_COUNT.formatted("Accounts"), profile.getAccounts(), 1);
         List<TransactionModel> transactionList = profile.getAccounts().getFirst().getTransactions();
@@ -90,13 +81,13 @@ public class ProfileTest extends BaseTest {
     }
 
     @Test
+    @UserSession
     public void changeNameCustomerTest() {
         String newName = "FirstName SecondName";
-        CreateUserRequest createUserRequest = RandomModelGenerator.generate(CreateUserRequest.class);
-        createUserResponse = createUser(createUserRequest);
+        CreateUserRequest createUserRequest = UserContext.getUser(1);
 
         ProfileModel profile = getProfile(createUserRequest);
-        assertThatModels(profile, createUserResponse).isEqual();
+        assertThatModels(profile, createUserRequest).isEqual();
         assertIsNull(CHECK_NOT_EXIST.formatted("name"), profile.getName());
 
         ProfileUpdateResponse profileUpdateResponse = updateProfile(createUserRequest, newName);
@@ -108,9 +99,9 @@ public class ProfileTest extends BaseTest {
 
     @ParameterizedTest
     @MethodSource("api.testData.CustomerTestData#methodSourceForNegativeSetNameCustomer")
+    @UserSession
     public void negativeSetNameCustomerTest(String newName, String error) {
-        CreateUserRequest createUserRequest = RandomModelGenerator.generate(CreateUserRequest.class);
-        createUserResponse = createUser(createUserRequest);
+        CreateUserRequest createUserRequest = UserContext.getUser(1);
 
         ProfileUpdateRequest profileUpdateRequest = ProfileUpdateRequest.builder()
                 .name(newName)

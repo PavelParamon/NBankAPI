@@ -4,7 +4,7 @@ import api.configs.Config;
 import com.codeborne.selenide.Configuration;
 import common.extensions.AdminSessionExtension;
 import common.extensions.BrowserMatchExtension;
-import common.extensions.UserSessionExtension;
+import common.extensions.UserSessionExtensionUI;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.extension.ExtendWith;
 import tests.api.BaseTest;
@@ -12,7 +12,7 @@ import tests.api.BaseTest;
 import java.util.Map;
 
 @ExtendWith(AdminSessionExtension.class)
-@ExtendWith(UserSessionExtension.class)
+@ExtendWith(UserSessionExtensionUI.class)
 @ExtendWith(BrowserMatchExtension.class)
 public class BaseUITest extends BaseTest {
 
@@ -22,6 +22,8 @@ public class BaseUITest extends BaseTest {
         Configuration.baseUrl = Config.getProperty("ui.baseUrl");
         Configuration.browserSize = Config.getProperty("ui.browserSize");
         Configuration.browser = Config.getProperty("ui.browser");
+        Configuration.timeout = Long.parseLong(Config.getProperty("ui.timeout"));
+        Configuration.pollingInterval = Long.parseLong(Config.getProperty("ui.pollingInterval"));
 
         Configuration.browserCapabilities.setCapability("selenoid:options", Map.of(
                 "enableVNC", true, "enableLog", true,"sessionTimeout", "20m"
