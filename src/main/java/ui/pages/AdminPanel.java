@@ -5,7 +5,6 @@ import com.codeborne.selenide.ElementsCollection;
 import com.codeborne.selenide.Selectors;
 import com.codeborne.selenide.SelenideElement;
 import lombok.Getter;
-import ui.elements.BaseElement;
 import ui.elements.UserBadge;
 
 import java.util.List;

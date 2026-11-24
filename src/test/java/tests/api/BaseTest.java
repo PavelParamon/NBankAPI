@@ -16,7 +16,6 @@ public class BaseTest {
 
     @AfterEach
     public void AfterTest() {
-        clearToken();
         softly.assertAll();
     }
 }
