@@ -7,22 +7,19 @@ import api.dto.account.TransferModelResponse;
 import api.dto.account.expected.ExpectedAccount;
 import api.dto.account.expected.ExpectedTransaction;
 import api.dto.admin.CreateUserRequest;
-import api.dto.admin.CreateUserResponse;
-import org.junit.jupiter.api.AfterEach;
+import api.requests.requesters.CrudRequesterAsResponse;
+import common.annotations.UserSession;
+import common.storage.UserContext;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.TestInfo;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
-import api.requests.requesters.CrudRequesterAsResponse;
 import tests.api.BaseTest;
-import api.utils.RandomModelGenerator;
 
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
 
 import static api.assertions.AccountAssert.*;
-import static common.CommonAssert.assertIsEqualTo;
 import static api.assertions.ConstantsAsserts.CHECK_FIELD;
 import static api.dto.account.TypeTransaction.TRANSFER_IN;
 import static api.dto.account.TypeTransaction.TRANSFER_OUT;
@@ -30,9 +27,8 @@ import static api.requests.endpoints.Endpoints.TRANSFER;
 import static api.specs.RequestSpecs.userSpec;
 import static api.specs.ResponseSpecs.badRequestSpec;
 import static api.steps.AccountsSteps.*;
-import static api.steps.AdminSteps.createUser;
-import static api.steps.AdminSteps.deleteUsersById;
 import static api.steps.CustomerSteps.getAllAccounts;
+import static common.CommonAssert.assertIsEqualTo;
 import static assertions.AccountAssert.*;
 import static assertions.CommonAssert.assertIsEqualTo;
 import static assertions.ConstantsAsserts.BALANCE;
@@ -51,30 +47,13 @@ import static utils.ErrorConstants.INVALID_TRANSFER;
 
 public class TransferAccountTest extends BaseTest {
 
-    private CreateUserResponse createFirstUserResponse;
-    private CreateUserResponse createSecondUserResponse;
-
-    @AfterEach
-    void afterEach(TestInfo testInfo) {
-        String methodName = testInfo.getTestMethod()
-                .orElseThrow()
-                .getName();
-
-        if (methodName.equals("checkE2ETransferAmountToAnotherAccountTest")) {
-            deleteUsersById(createFirstUserResponse.getId());
-            deleteUsersById(createSecondUserResponse.getId());
-        } else {
-            deleteUsersById(createFirstUserResponse.getId());
-        }
-    }
-
     @Test
+    @UserSession(countUsers = 2)
     public void checkE2ETransferAmountToAnotherAccountTest() {
         float transferAmount = 10000F;
         float depositAmount = transferAmount / 2;
 
-        CreateUserRequest createUserFirstRequest = RandomModelGenerator.generate(CreateUserRequest.class);
-        createFirstUserResponse = createUser(createUserFirstRequest);
+        CreateUserRequest createUserFirstRequest = UserContext.getUser(1);
         AccountModel accountFirstUser = createAccount(createUserFirstRequest);
         long idFirstAccount = accountFirstUser.getId();
         accountFirstUser = depositAccount(createUserFirstRequest, idFirstAccount, depositAmount);
@@ -84,8 +63,7 @@ public class TransferAccountTest extends BaseTest {
         accountFirstUser = depositAccount(idFirstAccount, depositAmount);
         assertIsEqualTo(accountFirstUser.getBalance(), CHECK_FIELD.formatted(BALANCE), transferAmount);
 
-        CreateUserRequest createUserSecondRequest = RandomModelGenerator.generate(CreateUserRequest.class);
-        createSecondUserResponse= createUser(createUserSecondRequest);
+        CreateUserRequest createUserSecondRequest = UserContext.getUser(2);
         AccountModel accountSecondUser = createAccount(createUserSecondRequest);
         long idSecondAccount = accountSecondUser.getId();
         assertIsEqualTo(accountSecondUser.getBalance(), CHECK_FIELD.formatted(BALANCE), 0f);
@@ -137,11 +115,11 @@ public class TransferAccountTest extends BaseTest {
     }
 
     @Test
+    @UserSession
     public void transferAmountToMyAccountTest() {
         float amount = 0.1F;
 
-        CreateUserRequest createUserRequest = RandomModelGenerator.generate(CreateUserRequest.class);
-        createFirstUserResponse = createUser(createUserRequest);
+        CreateUserRequest createUserRequest = UserContext.getUser(1);
         AccountModel firstAccount = createAccount(createUserRequest);
         long idFirstAccount = firstAccount.getId();
         firstAccount = depositAccount(createUserRequest, idFirstAccount, amount);
@@ -191,9 +169,9 @@ public class TransferAccountTest extends BaseTest {
 
     @MethodSource("api.testData.TransferTestData#methodSourceForNegativeTransferAmount")
     @ParameterizedTest
+    @UserSession
     public void negativeTransferAmountTest(float amount, String error) {
-        CreateUserRequest createUserRequest = RandomModelGenerator.generate(CreateUserRequest.class);
-        createFirstUserResponse = createUser(createUserRequest);
+        CreateUserRequest createUserRequest = UserContext.getUser(1);
         AccountModel firstAccount = createAccount(createUserRequest);
         long idFirstAccount = firstAccount.getId();
 
@@ -219,11 +197,11 @@ public class TransferAccountTest extends BaseTest {
     }
 
     @Test
+    @UserSession
     public void negativeTransferAmountMoreBalanceTest() {
         float amount = 100f;
 
-        CreateUserRequest createUserRequest = RandomModelGenerator.generate(CreateUserRequest.class);
-        createFirstUserResponse = createUser(createUserRequest);
+        CreateUserRequest createUserRequest = UserContext.getUser(1);
         AccountModel firstAccount = createAccount(createUserRequest);
         long idFirstAccount = firstAccount.getId();
         firstAccount = depositAccount(createUserRequest, idFirstAccount, amount);
@@ -254,11 +232,11 @@ public class TransferAccountTest extends BaseTest {
     }
 
     @Test
+    @UserSession
     public void negativeTransferAmountToNotExistAccountTest() {
         float amount = 100f;
 
-        CreateUserRequest createUserRequest = RandomModelGenerator.generate(CreateUserRequest.class);
-        createFirstUserResponse= createUser(createUserRequest);
+        CreateUserRequest createUserRequest = UserContext.getUser(1);
         AccountModel firstAccount = createAccount(createUserRequest);
         long idFirstAccount = firstAccount.getId();
         firstAccount = depositAccount(createUserRequest, idFirstAccount, amount);

@@ -5,11 +5,10 @@ import api.dto.account.TransactionModel;
 import api.dto.account.expected.ExpectedAccount;
 import api.dto.account.expected.ExpectedTransaction;
 import api.dto.admin.CreateUserRequest;
-import api.dto.admin.CreateUserResponse;
-import org.junit.jupiter.api.AfterEach;
+import common.annotations.UserSession;
+import common.storage.UserContext;
 import org.junit.jupiter.api.Test;
 import tests.api.BaseTest;
-import api.utils.RandomModelGenerator;
 
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
@@ -17,14 +16,12 @@ import java.util.List;
 
 import static api.assertions.AccountAssert.assertAccount;
 import static api.assertions.AccountAssert.assertTransactionAccount;
-import static common.CommonAssert.assertHasSize;
 import static api.assertions.ConstantsAsserts.CHECK_COUNT;
 import static api.dto.account.TypeTransaction.DEPOSIT;
 import static api.steps.AccountsSteps.createAccount;
 import static api.steps.AccountsSteps.depositAccount;
-import static api.steps.AdminSteps.createUser;
-import static api.steps.AdminSteps.deleteUsersById;
 import static api.steps.CustomerSteps.getAllAccounts;
+import static common.CommonAssert.assertHasSize;
 import static assertions.AccountAssert.assertAccount;
 import static assertions.AccountAssert.assertTransactionAccount;
 import static assertions.CommonAssert.assertHasSize;
@@ -38,17 +35,10 @@ import static steps.CustomerSteps.getAllAccounts;
 
 public class AccountsTest extends BaseTest {
 
-    private CreateUserResponse createUserResponse;
-
-    @AfterEach
-    void afterEach() {
-        deleteUsersById(createUserResponse.getId());
-    }
-
     @Test
+    @UserSession
     public void checkGetAccountsTest() {
-        CreateUserRequest createUserRequest = RandomModelGenerator.generate(CreateUserRequest.class);
-        createUserResponse = createUser(createUserRequest);
+        CreateUserRequest createUserRequest = UserContext.getUser(1);
 
         List<AccountModel> accounts = getAllAccounts(createUserRequest);
         assertHasSize(CHECK_COUNT.formatted("Accounts"), accounts, 0);

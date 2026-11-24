@@ -18,6 +18,8 @@ import static common.CommonAssert.assertIsContains;
 
 public abstract class BasePage<T extends BasePage> {
     private static final String SET_AUTH_TOKEN_JS = "localStorage.setItem('authToken', arguments[0]);";
+    private static final String LOCAL_STORAGE_CLEAR_JS = "localStorage.clear();";
+    private static final String SESSION_STORAGE_CLEAR_JS = "sessionStorage.clear();";
     protected final SelenideElement userInput = $(Selectors.byPlaceholder("Username"));
     protected final SelenideElement passwordInput = $(Selectors.byPlaceholder("Password"));
     protected final SelenideElement profileHeader = $(Selectors.byClassName("user-info"));
@@ -68,5 +70,11 @@ public abstract class BasePage<T extends BasePage> {
     public ProfilePage openEditProfile() {
         profileHeader.click();
         return new ProfilePage();
+    }
+
+    public static void clearLocalStorage() {
+        Selenide.open("/");
+        executeJavaScript(LOCAL_STORAGE_CLEAR_JS);
+        executeJavaScript(SESSION_STORAGE_CLEAR_JS);
     }
 }

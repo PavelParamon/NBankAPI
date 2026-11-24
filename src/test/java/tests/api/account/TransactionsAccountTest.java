@@ -6,13 +6,11 @@ import api.dto.account.TransferModelRequest;
 import api.dto.account.TransferModelResponse;
 import api.dto.account.expected.ExpectedTransaction;
 import api.dto.admin.CreateUserRequest;
-import api.dto.admin.CreateUserResponse;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.TestInfo;
 import api.requests.requesters.CrudRequesterAsResponse;
+import common.annotations.UserSession;
+import common.storage.UserContext;
+import org.junit.jupiter.api.Test;
 import tests.api.BaseTest;
-import api.utils.RandomModelGenerator;
 
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
@@ -60,17 +58,17 @@ public class TransactionsAccountTest extends BaseTest {
     }
 
     @Test
+    @UserSession
     public void getTransactionDepositAccountTest() {
         float deposit = 100f;
 
-        CreateUserRequest createUserRequest = RandomModelGenerator.generate(CreateUserRequest.class);
-        createFirstUserResponse = createUser(createUserRequest);
-        AccountModel account = createAccount(createUserRequest);
+        CreateUserRequest user = UserContext.getUser(1);
+        AccountModel account = createAccount(user);
         long idAccount = account.getId();
 
-        depositAccount(createUserRequest, idAccount, deposit);
+        depositAccount(user, idAccount, deposit);
 
-        List<TransactionModel> transactions = getAllTransactions(createUserRequest, idAccount);
+        List<TransactionModel> transactions = getAllTransactions(user, idAccount);
         TransactionModel transactionDeposit = transactions.stream()
                 .filter(transactionModel -> transactionModel.getType() == DEPOSIT).findFirst().orElseThrow();
 
@@ -79,17 +77,17 @@ public class TransactionsAccountTest extends BaseTest {
     }
 
     @Test
+    @UserSession
     public void getTransactionTransferAccountTest() {
         float amount = 0.1F;
         LocalDateTime expectedDate = LocalDateTime.now(ZoneOffset.UTC);
 
-        CreateUserRequest createUserRequest = RandomModelGenerator.generate(CreateUserRequest.class);
-        createFirstUserResponse = createUser(createUserRequest);
-        AccountModel firstAccount = createAccount(createUserRequest);
+        CreateUserRequest user = UserContext.getUser(1);
+        AccountModel firstAccount = createAccount(user);
         long idFirstAccount = firstAccount.getId();
-        depositAccount(createUserRequest, idFirstAccount, amount);
+        depositAccount(user, idFirstAccount, amount);
 
-        AccountModel secondAccount = createAccount(createUserRequest);
+        AccountModel secondAccount = createAccount(user);
         long idSecondAccount = secondAccount.getId();
 
         TransferModelRequest transferModelRequest = TransferModelRequest.builder()
@@ -98,17 +96,17 @@ public class TransactionsAccountTest extends BaseTest {
                 .amount(amount)
                 .build();
 
-        TransferModelResponse transferAmountResponse = transferAmountToAccount(createUserRequest, transferModelRequest);
+        TransferModelResponse transferAmountResponse = transferAmountToAccount(user, transferModelRequest);
         assertTransferToAccount(transferModelRequest, transferAmountResponse);
 
-        List<TransactionModel> transactions = getAllTransactions(createUserRequest, idFirstAccount);
+        List<TransactionModel> transactions = getAllTransactions(user, idFirstAccount);
         TransactionModel transactionOut = transactions.stream()
                 .filter(transactionModel -> transactionModel.getType() == TRANSFER_OUT).findFirst().orElseThrow();
         assertTransactionAccount(transactionOut,
                 new ExpectedTransaction(amount, TRANSFER_OUT, expectedDate, idSecondAccount));
 
 
-        transactions = getAllTransactions(createUserRequest, idSecondAccount);
+        transactions = getAllTransactions(user, idSecondAccount);
         TransactionModel transactionIn = transactions.stream()
                 .filter(transactionModel -> transactionModel.getType() == TRANSFER_IN).findFirst().orElseThrow();
         assertTransactionAccount(transactionIn,
@@ -116,25 +114,24 @@ public class TransactionsAccountTest extends BaseTest {
     }
 
     @Test
+    @UserSession
     public void negativeGetTransactionForNotExistAccountTest() {
-        CreateUserRequest createUserRequest = RandomModelGenerator.generate(CreateUserRequest.class);
-        createFirstUserResponse = createUser(createUserRequest);
+        CreateUserRequest user = UserContext.getUser(1);
 
-        new CrudRequesterAsResponse(TRANSACTIONS, userSpec(createUserRequest), forbiddenSpec("You do not have permission to access this account"))
+        new CrudRequesterAsResponse(TRANSACTIONS, userSpec(user), forbiddenSpec("You do not have permission to access this account"))
                 .get(Map.of("id", String.valueOf(99999999L)));
         new CrudRequesterAsResponse(TRANSACTIONS, userSpec(), forbiddenSpec(DO_NOT_HAVE_PERMISSION.getMessage()))
                 .get(Map.of(PARAM_GET_TRANSACTION, String.valueOf(99999999L)));
     }
 
     @Test
+    @UserSession(countUsers = 2)
     public void negativeGetTransactionForAnotherAccountTest() {
-        CreateUserRequest createUserFirstRequest = RandomModelGenerator.generate(CreateUserRequest.class);
-        createFirstUserResponse = createUser(createUserFirstRequest);
+        CreateUserRequest createUserFirstRequest = UserContext.getUser(1);
         AccountModel accountFirstUser = createAccount(createUserFirstRequest);
         long idFirstUserAccount = accountFirstUser.getId();
 
-        CreateUserRequest createUserSecondRequest = RandomModelGenerator.generate(CreateUserRequest.class);
-        createSecondUserResponse = createUser(createUserSecondRequest);
+        CreateUserRequest createUserSecondRequest = UserContext.getUser(2);
         createAccount(createUserSecondRequest);
 
         new CrudRequesterAsResponse(TRANSACTIONS, userSpec(createUserSecondRequest), forbiddenSpec("You do not have permission to access this account"))

@@ -2,25 +2,21 @@ package tests.api.auth;
 
 import api.dto.UserRole;
 import api.dto.admin.CreateUserRequest;
-import api.dto.admin.CreateUserResponse;
 import api.dto.login.LoginUserRequest;
 import api.dto.login.LoginUserResponse;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.TestInfo;
 import api.requests.requesters.CrudRequesterAsResponse;
+import common.annotations.UserSession;
+import common.storage.UserContext;
+import org.junit.jupiter.api.Test;
 import tests.api.BaseTest;
-import api.utils.RandomModelGenerator;
 
-import static common.CommonAssert.assertIsEqualTo;
 import static api.assertions.ConstantsAsserts.CHECK_FIELD;
 import static api.assertions.ModelsAssert.assertThatModels;
 import static api.requests.endpoints.Endpoints.LOGIN;
 import static api.specs.RequestSpecs.unauthSpec;
 import static api.specs.ResponseSpecs.unAuthSpec;
-import static api.steps.AdminSteps.createUser;
-import static api.steps.AdminSteps.deleteUsersById;
 import static api.steps.AuthSteps.login;
+import static common.CommonAssert.assertIsEqualTo;
 import static assertions.CommonAssert.assertIsEqualTo;
 import static assertions.ConstantsAsserts.CHECK_FIELD;
 import static assertions.ConstantsAsserts.ROLE;
@@ -37,18 +33,6 @@ import static utils.ErrorConstants.INVALID_CRED;
 
 public class LoginUserTest extends BaseTest {
 
-    private CreateUserResponse createUserResponse;
-
-    @AfterEach
-    void afterEach(TestInfo testInfo) {
-        String methodName = testInfo.getTestMethod()
-                .orElseThrow()
-                .getName();
-
-        if (methodName.equals("userGetTokenTest")) {
-            deleteUsersById(createUserResponse.getId());
-        }
-    }
     @Test
     public void adminGetTokenTest() {
         LoginUserRequest loginUserRequest = LoginUserRequest.builder()
@@ -62,9 +46,9 @@ public class LoginUserTest extends BaseTest {
     }
 
     @Test
+    @UserSession
     public void userGetTokenTest() {
-        CreateUserRequest createUserRequest = RandomModelGenerator.generate(CreateUserRequest.class);
-        createUserResponse = createUser(createUserRequest);
+        CreateUserRequest createUserRequest = UserContext.getUser(1);
 
         LoginUserRequest loginUserRequest = LoginUserRequest.builder()
                 .username(createUserRequest.getUsername())

@@ -2,23 +2,20 @@ package tests.api.account;
 
 import api.dto.account.AccountModel;
 import api.dto.admin.CreateUserRequest;
-import api.dto.admin.CreateUserResponse;
-import org.junit.jupiter.api.AfterEach;
+import common.annotations.UserSession;
+import common.storage.UserContext;
 import org.junit.jupiter.api.Test;
 import tests.api.BaseTest;
-import api.utils.RandomModelGenerator;
 
 import java.util.List;
 import java.util.Objects;
 
 import static api.assertions.AccountAssert.assertCreatedAccount;
-import static common.CommonAssert.assertHasSize;
 import static api.assertions.ConstantsAsserts.CHECK_COUNT;
 import static api.assertions.ModelsAssert.assertThatModels;
 import static api.steps.AccountsSteps.createAccount;
-import static api.steps.AdminSteps.createUser;
-import static api.steps.AdminSteps.deleteUsersById;
 import static api.steps.CustomerSteps.getAllAccounts;
+import static common.CommonAssert.assertHasSize;
 import static assertions.AccountAssert.assertCreatedAccount;
 import static assertions.CommonAssert.assertHasSize;
 import static assertions.ConstantsAsserts.ACCOUNTS;
@@ -32,42 +29,35 @@ import static steps.CustomerSteps.getAllAccounts;
 
 public class CreateAccountTest extends BaseTest {
 
-    private CreateUserResponse createUserResponse;
-
-    @AfterEach
-    void afterEach() {
-        deleteUsersById(createUserResponse.getId());
-    }
-
     @Test
+    @UserSession
     public void createAccountTest() {
-        CreateUserRequest createUserRequest = RandomModelGenerator.generate(CreateUserRequest.class);
-        createUserResponse = createUser(createUserRequest);
+        CreateUserRequest user = UserContext.getUser(1);
 
-        AccountModel createAccountResponse = createAccount(createUserRequest);
+        AccountModel createAccountResponse = createAccount(user);
         assertCreatedAccount(createAccountResponse);
 
-        List<AccountModel> accounts = getAllAccounts(createUserRequest);
+        List<AccountModel> accounts = getAllAccounts(user);
         assertThatModels(accounts.getFirst(), createAccountResponse).isEqual();
     }
 
     @Test
+    @UserSession
     public void createManyAccountsTest() {
-        CreateUserRequest createUserRequest = RandomModelGenerator.generate(CreateUserRequest.class);
-        createUserResponse = createUser(createUserRequest);
+        CreateUserRequest user = UserContext.getUser(1);
 
-        AccountModel createAccountResponse = createAccount(createUserRequest);
+        AccountModel createAccountResponse = createAccount(user);
         assertCreatedAccount(createAccountResponse);
 
-        List<AccountModel> accounts = getAllAccounts(createUserRequest);
+        List<AccountModel> accounts = getAllAccounts(user);
         assertHasSize(CHECK_COUNT.formatted("Accounts"), accounts, 1);
         List<AccountModel> accounts = getAllAccounts();
         assertHasSize(CHECK_FIELD.formatted(ACCOUNTS), accounts, 1);
         assertThatModels(accounts.getFirst(), createAccountResponse).isEqual();
 
-        createAccountResponse = createAccount(createUserRequest);
+        createAccountResponse = createAccount(user);
         assertCreatedAccount(createAccountResponse);
-        accounts = getAllAccounts(createUserRequest);
+        accounts = getAllAccounts(user);
         assertHasSize(CHECK_COUNT.formatted("Accounts"), accounts, 2);
         accounts = getAllAccounts();
         assertHasSize(CHECK_FIELD.formatted(ACCOUNTS), accounts, 2);
