@@ -11,22 +11,13 @@ import org.junit.jupiter.api.Test;
 import tests.api.BaseTest;
 
 import static api.assertions.ConstantsAsserts.CHECK_FIELD;
+import static api.assertions.ConstantsAsserts.ROLE;
 import static api.assertions.ModelsAssert.assertThatModels;
 import static api.requests.endpoints.Endpoints.LOGIN;
 import static api.specs.RequestSpecs.unauthSpec;
 import static api.specs.ResponseSpecs.unAuthSpec;
 import static api.steps.AuthSteps.login;
 import static common.CommonAssert.assertIsEqualTo;
-import static assertions.CommonAssert.assertIsEqualTo;
-import static assertions.ConstantsAsserts.CHECK_FIELD;
-import static assertions.ConstantsAsserts.ROLE;
-import static assertions.ModelsAssert.assertThatModels;
-import static requests.endpoints.Endpoints.LOGIN;
-import static specs.RequestSpecs.unauthSpec;
-import static specs.ResponseSpecs.unAuthSpec;
-import static steps.AdminSteps.createUser;
-import static steps.AdminSteps.deleteUsersById;
-import static steps.AuthSteps.login;
 import static utils.AuthConstants.*;
 import static utils.ErrorConstants.INVALID_CRED;
 

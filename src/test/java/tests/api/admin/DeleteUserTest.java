@@ -21,13 +21,6 @@ import static api.steps.AdminSteps.createUser;
 import static api.steps.AdminSteps.deleteUsersById;
 import static common.CommonAssert.assertResponseBodyIsEqual;
 import static common.storage.UserContext.clearToken;
-import static assertions.CommonAssert.assertResponseBodyIsEqual;
-import static assertions.ModelsAssert.assertThatModels;
-import static requests.endpoints.Endpoints.DELETE_USER;
-import static specs.RequestSpecs.adminSpec;
-import static specs.ResponseSpecs.notFoundSpec;
-import static steps.AdminSteps.createUser;
-import static steps.AdminSteps.deleteUsersById;
 import static utils.ErrorConstants.USER_DELETED_SUCCESSFULLY;
 import static utils.ErrorConstants.USER_NOT_FOUND;
 

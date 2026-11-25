@@ -42,8 +42,7 @@ public class RequestSpecs {
             throw new IllegalStateException("User is not authenticated. Authentication token is missing.");
         } else
             return defaultRequestSpec()
-                    .addHeader("Authorization", UserContext.getToken(user))
-                    .addHeader(AUTHORIZATION, UserContext.getToken())
+                    .addHeader(AUTHORIZATION, UserContext.getToken(user))
                     .build();
     }
 }
