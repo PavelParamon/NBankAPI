@@ -18,9 +18,9 @@ import static api.specs.RequestSpecs.unauthSpec;
 import static api.specs.ResponseSpecs.unAuthSpec;
 import static api.steps.AuthSteps.login;
 import static common.CommonAssert.assertIsEqualTo;
-import static utils.AuthConstants.*;
+import static utils.AuthConstants.ADMIN;
+import static utils.AuthConstants.NOT_EXIST_USER;
 import static utils.ErrorConstants.INVALID_CRED;
-
 
 public class LoginUserTest extends BaseTest {
 

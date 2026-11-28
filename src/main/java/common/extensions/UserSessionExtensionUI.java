@@ -1,6 +1,7 @@
 package common.extensions;
 
 import api.dto.admin.CreateUserRequest;
+import com.codeborne.selenide.Selenide;
 import common.annotations.UserSession;
 import common.storage.UserContext;
 import org.junit.jupiter.api.extension.AfterEachCallback;
@@ -27,6 +28,6 @@ public class UserSessionExtensionUI implements BeforeEachCallback, AfterEachCall
 
     @Override
     public void afterEach(ExtensionContext context) throws Exception {
-        clearLocalStorage();
+        Selenide.closeWebDriver();
     }
 }

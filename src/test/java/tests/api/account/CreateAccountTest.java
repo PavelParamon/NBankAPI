@@ -11,12 +11,12 @@ import java.util.List;
 import java.util.Objects;
 
 import static api.assertions.AccountAssert.assertCreatedAccount;
-import static api.assertions.ConstantsAsserts.*;
+import static api.assertions.ConstantsAsserts.ACCOUNTS;
+import static api.assertions.ConstantsAsserts.CHECK_FIELD;
 import static api.assertions.ModelsAssert.assertThatModels;
 import static api.steps.AccountsSteps.createAccount;
 import static api.steps.CustomerSteps.getAllAccounts;
 import static common.CommonAssert.assertHasSize;
-
 
 public class CreateAccountTest extends BaseTest {
 

@@ -12,6 +12,7 @@ import java.util.List;
 
 import static api.assertions.ConstantsAsserts.*;
 import static api.steps.CustomerSteps.getAllAccounts;
+import static api.steps.CustomerSteps.waitForAccount;
 import static common.CommonAssert.assertHasSize;
 import static common.CommonAssert.assertIsEqualTo;
 import static ui.pages.AlertMessage.NEW_ACCOUNT_CREATED;
@@ -24,7 +25,7 @@ public class CreateAccountTest extends BaseUITest {
         CreateUserRequest user = UserContext.getUser(1);
         new UserDashboard().open()
                 .createNewAccount()
-                .checkAlertMessageAndAccept(NEW_ACCOUNT_CREATED.getMessage().formatted(getAllAccounts(user).getFirst().getAccountNumber()));
+                .checkAlertMessageAndAccept(NEW_ACCOUNT_CREATED.getMessage().formatted(waitForAccount(user).getAccountNumber()));
 
         List<AccountModel> accounts = getAllAccounts(user);
         assertHasSize(CHECK_COUNT.formatted(ACCOUNTS), accounts, 1);

@@ -12,6 +12,9 @@ import java.util.List;
 import static api.requests.endpoints.Endpoints.*;
 import static api.specs.RequestSpecs.userSpec;
 import static api.specs.ResponseSpecs.successSpec;
+import static java.util.concurrent.TimeUnit.MILLISECONDS;
+import static java.util.concurrent.TimeUnit.SECONDS;
+import static org.awaitility.Awaitility.await;
 
 public abstract class CustomerSteps {
     public static List<AccountModel> getAllAccounts(CreateUserRequest user) {
@@ -31,5 +34,17 @@ public abstract class CustomerSteps {
 
         return new CrudRequesterAsModel<ProfileUpdateResponse>(UPD_PROFILE, userSpec(user), successSpec())
                 .update(profileUpdateRequest);
+    }
+
+    public static AccountModel waitForAccount(CreateUserRequest user) {
+        return await()
+                .pollInSameThread()
+                .atMost(2, SECONDS)
+                .pollInterval(100, MILLISECONDS)
+                .until(
+                        () -> getAllAccounts(user),
+                        accounts -> !accounts.isEmpty()
+                )
+                .getFirst();
     }
 }
