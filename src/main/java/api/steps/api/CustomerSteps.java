@@ -1,10 +1,11 @@
-package api.steps;
+package api.steps.api;
 
 import api.dto.account.AccountModel;
 import api.dto.account.customer.ProfileModel;
 import api.dto.account.customer.ProfileUpdateRequest;
 import api.dto.account.customer.ProfileUpdateResponse;
 import api.dto.admin.CreateUserRequest;
+import api.dto.admin.CreateUserResponse;
 import api.requests.requesters.CrudRequesterAsModel;
 
 import java.util.List;
@@ -17,17 +18,17 @@ import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.awaitility.Awaitility.await;
 
 public abstract class CustomerSteps {
-    public static List<AccountModel> getAllAccounts(CreateUserRequest user) {
+    public static List<AccountModel> getAllAccounts(CreateUserResponse user) {
         return new CrudRequesterAsModel<List<AccountModel>>(CUSTOMER_GET_ACCOUNTS, userSpec(user), successSpec())
                 .get();
     }
 
-    public static ProfileModel getProfile(CreateUserRequest user) {
+    public static ProfileModel getProfile(CreateUserResponse user) {
         return new CrudRequesterAsModel<ProfileModel>(GET_PROFILE, userSpec(user), successSpec())
                 .get();
     }
 
-    public static ProfileUpdateResponse updateProfile(CreateUserRequest user, String newName) {
+    public static ProfileUpdateResponse updateProfile(CreateUserResponse user, String newName) {
         ProfileUpdateRequest profileUpdateRequest = ProfileUpdateRequest.builder()
                 .name(newName)
                 .build();
@@ -36,7 +37,7 @@ public abstract class CustomerSteps {
                 .update(profileUpdateRequest);
     }
 
-    public static AccountModel waitForAccount(CreateUserRequest user) {
+    public static AccountModel waitForAccount(CreateUserResponse user) {
         return await()
                 .pollInSameThread()
                 .atMost(2, SECONDS)

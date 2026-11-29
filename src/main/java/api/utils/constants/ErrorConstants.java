@@ -1,4 +1,4 @@
-package utils;
+package api.utils.constants;
 
 import lombok.Getter;
 

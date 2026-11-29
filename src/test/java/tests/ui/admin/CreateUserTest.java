@@ -13,7 +13,7 @@ import java.util.Objects;
 
 import static api.assertions.ConstantsAsserts.*;
 import static api.assertions.ModelsAssert.assertThatModels;
-import static api.steps.AdminSteps.getAllUsers;
+import static api.steps.api.AdminSteps.getAllUsers;
 import static common.CommonAssert.assertIsEqualTo;
 import static common.CommonAssert.assertIsNull;
 

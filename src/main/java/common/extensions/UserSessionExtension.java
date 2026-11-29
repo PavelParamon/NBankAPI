@@ -11,7 +11,7 @@ import org.junit.jupiter.api.extension.ExtensionContext;
 import java.util.LinkedList;
 import java.util.List;
 
-import static api.steps.AdminSteps.*;
+import static api.steps.api.AdminSteps.*;
 import static common.storage.UserContext.clearToken;
 
 public class UserSessionExtension implements BeforeEachCallback, AfterEachCallback {

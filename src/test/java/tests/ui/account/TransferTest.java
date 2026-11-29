@@ -3,6 +3,7 @@ package tests.ui.account;
 import api.dto.account.AccountModel;
 import api.dto.account.TransferModelRequest;
 import api.dto.admin.CreateUserRequest;
+import api.dto.admin.CreateUserResponse;
 import common.annotations.UserSession;
 import common.storage.UserContext;
 import org.junit.jupiter.api.Test;
@@ -17,9 +18,9 @@ import java.util.Objects;
 import static api.assertions.ConstantsAsserts.BALANCE;
 import static api.assertions.ConstantsAsserts.CHECK_FIELD;
 import static api.dto.account.TypeTransaction.TRANSFER_IN;
-import static api.steps.AccountsSteps.*;
-import static api.steps.CustomerSteps.getAllAccounts;
-import static api.steps.CustomerSteps.updateProfile;
+import static api.steps.api.AccountsSteps.*;
+import static api.steps.api.CustomerSteps.getAllAccounts;
+import static api.steps.api.CustomerSteps.updateProfile;
 import static common.CommonAssert.assertIsEqualTo;
 import static java.lang.Float.parseFloat;
 import static ui.pages.AlertMessage.*;
@@ -31,12 +32,12 @@ public class TransferTest extends BaseUITest {
     public void userCanTransferYourselfTest() {
         String deposit = "100";
         String newName = "NewName User";
-        CreateUserRequest user = UserContext.getUser(1);
+        CreateUserResponse user = UserContext.getUser(1);
         updateProfile(user, newName);
 
         AccountModel accountFirst = createAccount(user);
         String accountNumberFirst = accountFirst.getAccountNumber();
-        depositAccount(user, accountFirst.getId(), parseFloat(deposit));
+        depositAccount(user, accountFirst, parseFloat(deposit));
 
         AccountModel accountSecond = createAccount(user);
         String accountNumberSecond = accountSecond.getAccountNumber();
@@ -65,14 +66,14 @@ public class TransferTest extends BaseUITest {
         String deposit = "100";
         String newNameSecond = "NewName UserSecond";
 
-        CreateUserRequest userFirst = UserContext.getUser(1);
+        CreateUserResponse userFirst = UserContext.getUser(1);
 
-        CreateUserRequest userSecond = UserContext.getUser(2);
+        CreateUserResponse userSecond = UserContext.getUser(2);
         updateProfile(userSecond, newNameSecond);
 
         AccountModel accountFirst = createAccount(userFirst);
         String accountNumberFirst = accountFirst.getAccountNumber();
-        depositAccount(userFirst, accountFirst.getId(), parseFloat(deposit));
+        depositAccount(userFirst, accountFirst, parseFloat(deposit));
 
         AccountModel accountSecond = createAccount(userSecond);
         String accountNumberSecond = accountSecond.getAccountNumber();
@@ -103,12 +104,12 @@ public class TransferTest extends BaseUITest {
     public void userCanNotTransferYourselfTest() {
         String deposit = "100";
         String newName = "NewName User";
-        CreateUserRequest user = UserContext.getUser(1);
+        CreateUserResponse user = UserContext.getUser(1);
         updateProfile(user, newName);
 
         AccountModel accountFirst = createAccount(user);
         String accountNumberFirst = accountFirst.getAccountNumber();
-        depositAccount(user, accountFirst.getId(), parseFloat(deposit));
+        depositAccount(user, accountFirst, parseFloat(deposit));
 
         AccountModel accountSecond = createAccount(user);
         String accountNumberSecond = accountSecond.getAccountNumber();
@@ -136,13 +137,13 @@ public class TransferTest extends BaseUITest {
     public void userCanRepeatTransferTest() {
         String deposit = "100";
         String newName = "NewName User";
-        CreateUserRequest user = UserContext.getUser(1);
+        CreateUserResponse user = UserContext.getUser(1);
         updateProfile(user, newName);
 
         AccountModel accountFirst = createAccount(user);
         String accountNumberFirst = accountFirst.getAccountNumber();
         long idFirstAccount = accountFirst.getId();
-        depositAccount(user, accountFirst.getId(), parseFloat(deposit) * 2);
+        depositAccount(user, accountFirst, parseFloat(deposit) * 2);
 
         AccountModel accountSecond = createAccount(user);
         long idSecondAccount = accountSecond.getId();

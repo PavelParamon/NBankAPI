@@ -5,6 +5,7 @@ import api.dto.account.TransactionModel;
 import api.dto.account.expected.ExpectedAccount;
 import api.dto.account.expected.ExpectedTransaction;
 import api.dto.admin.CreateUserRequest;
+import api.dto.admin.CreateUserResponse;
 import common.annotations.UserSession;
 import common.storage.UserContext;
 import org.junit.jupiter.api.Test;
@@ -18,9 +19,9 @@ import static api.assertions.AccountAssert.assertAccount;
 import static api.assertions.AccountAssert.assertTransactionAccount;
 import static api.assertions.ConstantsAsserts.*;
 import static api.dto.account.TypeTransaction.DEPOSIT;
-import static api.steps.AccountsSteps.createAccount;
-import static api.steps.AccountsSteps.depositAccount;
-import static api.steps.CustomerSteps.getAllAccounts;
+import static api.steps.api.AccountsSteps.createAccount;
+import static api.steps.api.AccountsSteps.depositAccount;
+import static api.steps.api.CustomerSteps.getAllAccounts;
 import static common.CommonAssert.assertHasSize;
 
 public class AccountsTest extends BaseTest {
@@ -28,22 +29,22 @@ public class AccountsTest extends BaseTest {
     @Test
     @UserSession
     public void checkGetAccountsTest() {
-        CreateUserRequest createUserRequest = UserContext.getUser(1);
+        CreateUserResponse user = UserContext.getUser(1);
 
-        List<AccountModel> accounts = getAllAccounts(createUserRequest);
+        List<AccountModel> accounts = getAllAccounts(user);
         assertHasSize(CHECK_FIELD.formatted(ACCOUNTS), accounts, 0);
 
-        AccountModel account = createAccount(createUserRequest);
+        AccountModel account = createAccount(user);
 
-        accounts = getAllAccounts(createUserRequest);
+        accounts = getAllAccounts(user);
         assertHasSize(CHECK_FIELD.formatted(ACCOUNTS), accounts, 1);
         assertHasSize(CHECK_FIELD.formatted(TRANSACTIONS), accounts.getFirst().getTransactions(), 0);
 
         long idAccount = account.getId();
         float deposit = 100f;
-        depositAccount(createUserRequest, idAccount, deposit);
+        depositAccount(user, account, deposit);
 
-        accounts = getAllAccounts(createUserRequest);
+        accounts = getAllAccounts(user);
         account = accounts.getFirst();
         assertAccount(account,
                 new ExpectedAccount(account.getId(), account.getAccountNumber()));
@@ -53,8 +54,8 @@ public class AccountsTest extends BaseTest {
         assertTransactionAccount(transaction,
                 new ExpectedTransaction(deposit, DEPOSIT, LocalDateTime.now(ZoneOffset.UTC), idAccount));
 
-        createAccount(createUserRequest);
-        accounts = getAllAccounts(createUserRequest);
+        createAccount(user);
+        accounts = getAllAccounts(user);
         assertHasSize(CHECK_FIELD.formatted(ACCOUNTS), accounts, 2);
     }
 }

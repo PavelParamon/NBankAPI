@@ -4,6 +4,7 @@ import api.dto.account.AccountModel;
 import api.dto.account.customer.ProfileModel;
 import api.dto.account.expected.ExpectedTransaction;
 import api.dto.admin.CreateUserRequest;
+import api.dto.admin.CreateUserResponse;
 import common.annotations.UserSession;
 import common.storage.UserContext;
 import org.junit.jupiter.api.Test;
@@ -18,10 +19,11 @@ import static api.assertions.AccountAssert.assertTransactionAccount;
 import static api.assertions.ConstantsAsserts.*;
 import static api.assertions.ModelsAssert.assertThatModels;
 import static api.dto.account.TypeTransaction.DEPOSIT;
-import static api.steps.AccountsSteps.createAccount;
-import static api.steps.AccountsSteps.depositAccount;
-import static api.steps.AdminSteps.getAllUsers;
+import static api.steps.api.AccountsSteps.createAccount;
+import static api.steps.api.AccountsSteps.depositAccount;
+import static api.steps.api.AdminSteps.getAllUsers;
 import static common.CommonAssert.assertHasSize;
+import static common.CommonAssert.assertIsEqualTo;
 
 public class GetUsersTest extends BaseTest {
     @UserSession(countUsers = 3)
@@ -30,36 +32,37 @@ public class GetUsersTest extends BaseTest {
         float deposit = 100f;
         LocalDateTime expectedDate = LocalDateTime.now(ZoneOffset.UTC);
 
-        CreateUserRequest createFirstUserRequest = UserContext.getUser(1);
+        CreateUserResponse userFirst = UserContext.getUser(1);
 
-        CreateUserRequest createSecondUserRequest = UserContext.getUser(2);
-        AccountModel accountSecondUser = createAccount(createSecondUserRequest);
+        CreateUserResponse userSecond = UserContext.getUser(2);
+        AccountModel accountSecondUser = createAccount(userSecond);
 
-        CreateUserRequest createThirdUserRequest = UserContext.getUser(3);
-        AccountModel accountThirdUser = createAccount(createThirdUserRequest);
-        accountThirdUser = depositAccount(createThirdUserRequest, accountThirdUser.getId(), deposit);
+        CreateUserResponse userThird = UserContext.getUser(3);
+        AccountModel accountThirdUser = createAccount(userThird);
+        accountThirdUser = depositAccount(userThird, accountThirdUser, deposit);
 
         List<ProfileModel> profiles = getAllUsers();
 
         ProfileModel profileFirstUser = profiles.stream()
-                .filter(profileModel -> Objects.equals(profileModel.getUsername(), createFirstUserRequest.getUsername()))
+                .filter(profileModel -> Objects.equals(profileModel.getUsername(), userFirst.getUsername()))
                 .findFirst().orElseThrow();
-        assertThatModels(profileFirstUser, createFirstUserRequest).isEqual();
+        assertThatModels(profileFirstUser, userFirst).isEqual();
         assertHasSize(CHECK_FIELD.formatted(ACCOUNTS), profileFirstUser.getAccounts(), 0);
 
         ProfileModel profileSecondUser = profiles.stream()
-                .filter(profileModel -> Objects.equals(profileModel.getUsername(), createSecondUserRequest.getUsername()))
+                .filter(profileModel -> Objects.equals(profileModel.getUsername(), userSecond.getUsername()))
                 .findFirst().orElseThrow();
-        assertThatModels(profileSecondUser, createSecondUserRequest).isEqual();
-        assertHasSize(CHECK_COUNT.formatted("Accounts"), profileSecondUser.getAccounts(), 1);
+        assertThatModels(profileSecondUser, userSecond).isEqual();
+        assertHasSize(CHECK_COUNT.formatted(ACCOUNTS), profileSecondUser.getAccounts(), 1);
         assertThatModels(accountSecondUser, profileSecondUser.getAccounts().getFirst()).isEqual();
 
         ProfileModel profileThirdUser = profiles.stream()
-                .filter(profileModel -> Objects.equals(profileModel.getUsername(), createThirdUserRequest.getUsername()))
+                .filter(profileModel -> Objects.equals(profileModel.getUsername(), userThird.getUsername()))
                 .findFirst().orElseThrow();
-        assertThatModels(profileThirdUser, createThirdUserRequest).isEqual();
+        assertThatModels(profileThirdUser, userThird).isEqual();
         assertHasSize(CHECK_FIELD.formatted(ACCOUNTS), profileThirdUser.getAccounts(), 1);
         assertThatModels(accountThirdUser, profileThirdUser.getAccounts().getFirst()).isEqual();
+        assertIsEqualTo(accountThirdUser.getTransactions().getFirst().getId(), CHECK_FIELD.formatted(BALANCE), profileThirdUser.getAccounts().getFirst().getTransactions().getFirst().getId());
         accountThirdUser = profileThirdUser.getAccounts().getFirst();
         assertHasSize(CHECK_COUNT.formatted(TRANSACTIONS), accountThirdUser.getTransactions(), 1);
         assertTransactionAccount(accountThirdUser.getTransactions().getFirst(),

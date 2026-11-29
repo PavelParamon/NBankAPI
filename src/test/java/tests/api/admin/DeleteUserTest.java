@@ -1,5 +1,6 @@
 package tests.api.admin;
 
+import api.dao.CustomersDao;
 import api.dto.admin.CreateUserRequest;
 import api.dto.admin.CreateUserResponse;
 import api.requests.requesters.CrudRequesterAsResponse;
@@ -13,16 +14,20 @@ import tests.api.BaseTest;
 
 import java.util.Map;
 
+import static api.assertions.ConstantsAsserts.CHECK_RECORD_EXIST;
+import static api.assertions.ConstantsAsserts.CHECK_RECORD_NOT_EXIST;
 import static api.assertions.ModelsAssert.assertThatModels;
 import static api.requests.endpoints.Endpoints.DELETE_USER;
 import static api.specs.RequestSpecs.adminSpec;
 import static api.specs.ResponseSpecs.notFoundSpec;
-import static api.steps.AdminSteps.createUser;
-import static api.steps.AdminSteps.deleteUsersById;
-import static common.CommonAssert.assertResponseBodyIsEqual;
+import static api.steps.api.AdminSteps.createUser;
+import static api.steps.api.AdminSteps.deleteUsersById;
+import static api.steps.db.CustomersSteps.selectFromCustomersById;
+import static api.utils.db.tables.CustomersTable.CUSTOMERS;
+import static common.CommonAssert.*;
 import static common.storage.UserContext.clearToken;
-import static utils.ErrorConstants.USER_DELETED_SUCCESSFULLY;
-import static utils.ErrorConstants.USER_NOT_FOUND;
+import static api.utils.constants.ErrorConstants.USER_DELETED_SUCCESSFULLY;
+import static api.utils.constants.ErrorConstants.USER_NOT_FOUND;
 
 public class DeleteUserTest extends BaseTest {
     @AfterEach
@@ -37,9 +42,15 @@ public class DeleteUserTest extends BaseTest {
         CreateUserResponse createUserResponse = createUser(createUserRequest);
         assertThatModels(createUserRequest, createUserResponse).isEqual();
 
+        CustomersDao customersDB = selectFromCustomersById(createUserResponse.getId());
+        assertIsNotNull(CHECK_RECORD_EXIST.formatted(CUSTOMERS), customersDB);
+
         long userId = createUserResponse.getId();
         ValidatableResponse response = deleteUsersById(userId);
         assertResponseBodyIsEqual(response, USER_DELETED_SUCCESSFULLY.getMessage().formatted(userId));
+
+        customersDB = selectFromCustomersById(createUserResponse.getId());
+        assertIsNull(CHECK_RECORD_NOT_EXIST.formatted(CUSTOMERS), customersDB);
     }
 
     @CsvSource({
@@ -50,6 +61,8 @@ public class DeleteUserTest extends BaseTest {
         final String PARAM_FOR_DELETE_USER = "id";
         new CrudRequesterAsResponse(DELETE_USER, adminSpec(), notFoundSpec(USER_NOT_FOUND.getMessage().formatted(userId)))
                 .delete(Map.of(PARAM_FOR_DELETE_USER, userId));
-        ;
+
+        CustomersDao customersDB = selectFromCustomersById(Long.parseLong(userId));
+        assertIsNull(CHECK_RECORD_NOT_EXIST.formatted(CUSTOMERS), customersDB);
     }
 }

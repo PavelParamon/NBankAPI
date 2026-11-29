@@ -8,11 +8,11 @@ public class DepositTestData {
 
     public static Stream<Arguments> methodSourceForNegativeAmountDeposit() {
         return Stream.of(Arguments.of(
-                -1f, "Deposit amount must be at least 0.01"),
+                -1f, "Invalid account or amount"),
                 Arguments.of(
-                        0f, "Deposit amount must be at least 0.01"),
+                        0f, "Invalid account or amount"),
                 Arguments.of(
-                        5001f, "Deposit amount cannot exceed 5000"));
+                        5001f, "Deposit amount exceeds the 5000 limit"));
     }
 
     public static Stream<Arguments> methodSourceForPositiveAmountDeposit() {

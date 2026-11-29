@@ -1,7 +1,7 @@
 package api.assertions;
 
 import static api.assertions.ConstantsAsserts.CHECK_FIELD;
-import static api.steps.AdminSteps.getAllUsers;
+import static api.steps.api.AdminSteps.getAllUsers;
 import static common.CommonAssert.assertIsEqualTo;
 
 public abstract class UserAssert {

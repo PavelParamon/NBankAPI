@@ -1,10 +1,7 @@
 package api.dto.account;
 
 import api.dto.BaseModel;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 @Data
 @AllArgsConstructor
@@ -15,5 +12,7 @@ public class TransactionModel extends BaseModel {
     float amount;
     TypeTransaction type;
     String timestamp;
+    String timestampAsString;
     long relatedAccountId;
+    double amountAsDouble;
 }

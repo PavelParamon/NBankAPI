@@ -12,5 +12,6 @@ import lombok.NoArgsConstructor;
 @Builder
 public class DepositRequest extends BaseModel {
     long id;
+    String accountNumber;
     float balance;
 }

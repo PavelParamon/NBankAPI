@@ -2,6 +2,7 @@ package ui.pages;
 
 import api.configs.Config;
 import api.dto.admin.CreateUserRequest;
+import api.dto.admin.CreateUserResponse;
 import com.codeborne.selenide.ElementsCollection;
 import com.codeborne.selenide.Selectors;
 import com.codeborne.selenide.Selenide;
@@ -47,13 +48,13 @@ public abstract class BasePage<T extends BasePage> {
         return (T) this;
     }
 
-    public <P extends BasePage> P auth(CreateUserRequest createUserRequest, Class<P> pageClass) {
+    public <P extends BasePage> P auth(CreateUserResponse createUserRequest, Class<P> pageClass) {
         Selenide.open("/");
         executeJavaScript(SET_AUTH_TOKEN_JS, UserContext.getToken(createUserRequest));
         return getPage(pageClass);
     }
 
-    public static void auth(CreateUserRequest createUserRequest) {
+    public static void auth(CreateUserResponse createUserRequest) {
         Selenide.open("/");
         executeJavaScript(SET_AUTH_TOKEN_JS, UserContext.getToken(createUserRequest));
     }
