@@ -5,6 +5,9 @@ import api.dto.account.*;
 import api.dto.account.customer.ProfileModel;
 import api.dto.account.customer.ProfileUpdateRequest;
 import api.dto.account.customer.ProfileUpdateResponse;
+import api.dto.account.fraud.DepositForFraudRequest;
+import api.dto.account.fraud.DepositForFraudResponse;
+import api.dto.account.fraud.TransferModelFraudResponse;
 import api.dto.admin.CreateUserRequest;
 import api.dto.admin.CreateUserResponse;
 import api.dto.login.LoginUserRequest;
@@ -31,7 +34,11 @@ public enum Endpoints {
     }),
     DEPOSIT("/accounts/deposit", DepositRequest.class, new TypeRef<AccountModel>() {
     }),
+    DEPOSIT_FRAUD("/accounts/deposit", DepositForFraudRequest.class, new TypeRef<DepositForFraudResponse>() {
+    }),
     TRANSFER("/accounts/transfer", TransferModelRequest.class, new TypeRef<TransferModelResponse>() {
+    }),
+    TRANSFER_WITH_FRAUD("/accounts/transfer-with-fraud-check", TransferModelRequest.class, new TypeRef<TransferModelFraudResponse>() {
     }),
     TRANSACTIONS("/accounts/{id}/transactions", null, new TypeRef<List<TransactionModel>>() {
     }),

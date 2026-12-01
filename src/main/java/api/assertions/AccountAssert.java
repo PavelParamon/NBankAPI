@@ -13,6 +13,9 @@ import java.time.temporal.ChronoUnit;
 
 import static api.assertions.ConstantsAsserts.*;
 import static api.assertions.ModelsAssert.assertThatModels;
+import static api.steps.db.AccountsSteps.selectFromAccountsById;
+import static common.CommonAssert.assertIsEqualTo;
+import static common.CommonAssert.assertIsNotNull;
 import static org.assertj.core.api.Assertions.within;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 import static api.utils.constants.Constants.DATE_FORMAT_NEW;
@@ -81,5 +84,11 @@ public abstract class AccountAssert {
                     assertThatModels(transferModelRequest, transferModelResponse).isEqual();
                 }
         );
+    }
+
+    public static void assertBalanceAccountDB(AccountModel account, float balance){
+        AccountsDao accountsDao = selectFromAccountsById(account.getId());
+        assertIsNotNull(CHECK_RECORD_EXIST.formatted(ACCOUNTS), accountsDao);
+        assertIsEqualTo(accountsDao.getBalance(), CHECK_FIELD.formatted(BALANCE), balance);
     }
 }

@@ -17,4 +17,5 @@ public abstract class ConstantsAsserts {
     public static final String NAME = "name";
     public static final String MESSAGE = "Message";
     public static final String USERNAME = "username";
+    public static final String FRAUD_REASON = "fraudReason";
 }

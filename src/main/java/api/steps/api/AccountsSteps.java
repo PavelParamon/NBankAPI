@@ -1,7 +1,9 @@
 package api.steps.api;
 
 import api.dto.account.*;
-import api.dto.admin.CreateUserRequest;
+import api.dto.account.fraud.DepositForFraudRequest;
+import api.dto.account.fraud.DepositForFraudResponse;
+import api.dto.account.fraud.TransferModelFraudResponse;
 import api.dto.admin.CreateUserResponse;
 import api.requests.requesters.CrudRequesterAsModel;
 
@@ -33,6 +35,21 @@ public class AccountsSteps {
     public static TransferModelResponse transferAmountToAccount(CreateUserResponse user, TransferModelRequest transferModelRequest) {
         return new CrudRequesterAsModel<TransferModelResponse>(TRANSFER, userSpec(user), successSpec())
                 .post(transferModelRequest);
+    }
+
+    public static TransferModelFraudResponse transferAmountWithFraudCheck(CreateUserResponse user, TransferModelRequest transferModelRequest) {
+        return new CrudRequesterAsModel<TransferModelFraudResponse>(TRANSFER_WITH_FRAUD, userSpec(user), successSpec())
+                .post(transferModelRequest);
+    }
+
+    public static DepositForFraudResponse depositAccountForFraud(CreateUserResponse user, AccountModel accountModel, float deposit) {
+        DepositForFraudRequest depositRequest = DepositForFraudRequest.builder()
+                .accountId(accountModel.getId())
+                .amount(deposit)
+                .build();
+
+        return new CrudRequesterAsModel<DepositForFraudResponse>(DEPOSIT_FRAUD, userSpec(user), successSpec())
+                .post(depositRequest);
     }
 
     public static List<TransactionModel> getAllTransactions(CreateUserResponse user, long idAccount) {
