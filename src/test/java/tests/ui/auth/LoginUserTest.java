@@ -12,7 +12,7 @@ import ui.pages.LoginPage;
 import ui.pages.UserDashboard;
 
 import static api.dto.admin.CreateUserRequest.getAdminUser;
-import static api.steps.AdminSteps.createUser;
+import static api.steps.api.AdminSteps.createUser;
 import static ui.pages.UserDashboard.WELCOME_TEXT;
 
 public class LoginUserTest extends BaseUITest {

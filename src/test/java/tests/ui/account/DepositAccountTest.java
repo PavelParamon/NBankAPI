@@ -3,6 +3,7 @@ package tests.ui.account;
 import api.dto.account.AccountModel;
 import api.dto.account.TransactionModel;
 import api.dto.admin.CreateUserRequest;
+import api.dto.admin.CreateUserResponse;
 import common.annotations.UserSession;
 import common.storage.UserContext;
 import org.junit.jupiter.api.Test;
@@ -13,8 +14,8 @@ import ui.pages.UserDashboard;
 import java.util.List;
 
 import static api.assertions.ConstantsAsserts.*;
-import static api.steps.AccountsSteps.createAccount;
-import static api.steps.CustomerSteps.getAllAccounts;
+import static api.steps.api.AccountsSteps.createAccount;
+import static api.steps.api.CustomerSteps.getAllAccounts;
 import static common.CommonAssert.assertHasSize;
 import static common.CommonAssert.assertIsEqualTo;
 import static java.lang.Float.parseFloat;
@@ -27,7 +28,7 @@ public class DepositAccountTest extends BaseUITest {
     @UserSession
     public void userCanDepositMoneyToAccountTest() {
         String deposit = "100.5";
-        CreateUserRequest user = UserContext.getUser(1);
+        CreateUserResponse user = UserContext.getUser(1);
         AccountModel account = createAccount(user);
         String accountNumber = account.getAccountNumber();
 
@@ -48,7 +49,7 @@ public class DepositAccountTest extends BaseUITest {
     @UserSession
     public void userCanNotDepositMoneyToAccountTest() {
         String deposit = "5001";
-        CreateUserRequest user = UserContext.getUser(1);
+        CreateUserResponse user = UserContext.getUser(1);
         AccountModel account = createAccount(user);
         String accountNumber = account.getAccountNumber();
 

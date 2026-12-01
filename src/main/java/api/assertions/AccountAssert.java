@@ -1,5 +1,6 @@
 package api.assertions;
 
+import api.dao.AccountsDao;
 import api.dto.account.AccountModel;
 import api.dto.account.TransactionModel;
 import api.dto.account.TransferModelRequest;
@@ -8,14 +9,13 @@ import api.dto.account.expected.ExpectedAccount;
 import api.dto.account.expected.ExpectedTransaction;
 
 import java.time.LocalDateTime;
-import java.time.ZonedDateTime;
 import java.time.temporal.ChronoUnit;
 
 import static api.assertions.ConstantsAsserts.*;
 import static api.assertions.ModelsAssert.assertThatModels;
 import static org.assertj.core.api.Assertions.within;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
-import static api.utils.Constants.DATE_FORMAT;
+import static api.utils.constants.Constants.DATE_FORMAT_NEW;
 
 public abstract class AccountAssert {
 
@@ -61,10 +61,10 @@ public abstract class AccountAssert {
     public static void assertTransactionAccount(TransactionModel transactionModel, ExpectedTransaction expectedResult) {
         assertSoftly(
                 softly -> {
-                    LocalDateTime actualDate = ZonedDateTime.parse(
+                    LocalDateTime actualDate = LocalDateTime.parse(
                             transactionModel.getTimestamp(),
-                            DATE_FORMAT
-                    ).toLocalDateTime();
+                            DATE_FORMAT_NEW
+                    );
 
                     softly.assertThat(actualDate)
                             .as(CHECK_FIELD, "date")

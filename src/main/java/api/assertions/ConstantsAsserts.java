@@ -5,6 +5,8 @@ public abstract class ConstantsAsserts {
     public static final String CHECK_NOT_EXIST = "Проверить отсутствие '%s'";
     public static final String CHECK_FIELD = "Проверить значение поля '%s'";
     public static final String CHECK_COUNT = "Проверить количество '%s' записей";
+    public static final String CHECK_RECORD_EXIST = "Проверить наличие записи в БД '%s'";
+    public static final String CHECK_RECORD_NOT_EXIST = "Проверить отсутствие записи в БД '%s'";
 
     public static final String BALANCE = "balance";
     public static final String ACCOUNTS = "Accounts";

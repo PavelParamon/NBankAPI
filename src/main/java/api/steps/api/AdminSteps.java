@@ -1,4 +1,4 @@
-package api.steps;
+package api.steps.api;
 
 import api.dto.account.customer.ProfileModel;
 import api.dto.admin.CreateUserRequest;
@@ -29,7 +29,7 @@ public abstract class AdminSteps {
                 .password(request.getPassword())
                 .build();
 
-        UserContext.setToken(request, new CrudRequesterAsResponse(LOGIN, unauthSpec(), successSpec())
+        UserContext.setToken(createUserResponse, new CrudRequesterAsResponse(LOGIN, unauthSpec(), successSpec())
                 .post(loginUserRequest).extract().header(AUTHORIZATION));
 
         return createUserResponse;

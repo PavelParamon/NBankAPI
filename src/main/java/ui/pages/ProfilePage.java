@@ -1,5 +1,6 @@
 package ui.pages;
 
+import com.codeborne.selenide.Condition;
 import com.codeborne.selenide.Selectors;
 import com.codeborne.selenide.SelenideElement;
 
@@ -16,6 +17,7 @@ public class ProfilePage extends BasePage<ProfilePage> {
 
     public ProfilePage editProfile(String newName){
         editInput.setValue(newName);
+        editInput.shouldHave(Condition.value(newName));
         saveBtn.click();
         return this;
     }

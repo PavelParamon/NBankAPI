@@ -1,6 +1,7 @@
 package common.extensions;
 
 import api.dto.admin.CreateUserRequest;
+import api.dto.admin.CreateUserResponse;
 import com.codeborne.selenide.Selenide;
 import common.annotations.UserSession;
 import common.storage.UserContext;
@@ -19,7 +20,7 @@ public class UserSessionExtensionUI implements BeforeEachCallback, AfterEachCall
                 .getAnnotation(UserSession.class);
 
         if (annotation != null) {
-            CreateUserRequest user =
+            CreateUserResponse user =
                     UserContext.getUser(annotation.authAsNumberUser());
 
             BasePage.auth(user);

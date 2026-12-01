@@ -1,4 +1,4 @@
-package api.steps;
+package api.steps.api;
 
 import api.dto.admin.CreateUserRequest;
 import api.dto.login.LoginUserRequest;
@@ -16,15 +16,5 @@ public abstract class AuthSteps {
     public static LoginUserResponse login(LoginUserRequest request) {
         return new CrudRequesterAsModel<LoginUserResponse>(LOGIN, unauthSpec(), successSpec())
                 .post(request);
-    }
-
-    public static void login(CreateUserRequest request) {
-        LoginUserRequest loginUserRequest = LoginUserRequest.builder()
-                .username(request.getUsername())
-                .password(request.getPassword())
-                .build();
-
-        UserContext.setToken(request, new CrudRequesterAsResponse(LOGIN, unauthSpec(), successSpec())
-                .post(loginUserRequest).extract().header(AUTHORIZATION));
     }
 }
