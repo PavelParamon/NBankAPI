@@ -14,7 +14,58 @@ services:
     networks:
       - nbank-network
 
+  frontend:
+    container_name: nbank-frontend
+    image: nobugsme/nbank-ui:latest
+    expose: # не открываем порт наружу, а даем доступ контейнерам в сети
+      - "80"
+    depends_on:
+      - backend
+    networks:
+      - nbank-network
+
+  nginx:
+    container_name: nbank-nginx
+    image: nginx:latest
+    ports:
+      - "3000:80"
+    volumes:
+      - ./config/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - backend
+      - frontend
+    networks:
+      - nbank-network
+
+  selenoid:
+    container_name: selenoid
+    image: aerokube/selenoid:1.11.3
+    environment:
+      - DOCKER_API_VERSION=1.45
+    ports:
+      - "4444:4444"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./config/:/etc/selenoid/:ro
+    command: [ "-container-network", "nbank-network" ]
+    depends_on:
+      - frontend
+    networks:
+      - nbank-network
+
+  selenoid-ui:
+    container_name: selenoid-ui
+    image: aerokube/selenoid-ui:latest
+    ports:
+      - "6567:8080"
+    command: [ "--selenoid-uri", "http://selenoid:4444" ]
+    depends_on:
+      - selenoid
+    networks:
+      - nbank-network
+
   postgres:
+    container_name: postgres
     image: postgres:15-alpine
     ports:
       - "5433:5432"
