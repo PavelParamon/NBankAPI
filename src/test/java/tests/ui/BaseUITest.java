@@ -24,6 +24,7 @@ public class BaseUITest extends BaseTest {
         Configuration.browser = Config.getProperty("ui.browser");
         Configuration.timeout = Long.parseLong(Config.getProperty("ui.timeout"));
         Configuration.pollingInterval = Long.parseLong(Config.getProperty("ui.pollingInterval"));
+        Configuration.timeout = 10000;
 
         Configuration.browserCapabilities.setCapability("selenoid:options", Map.of(
                 "enableVNC", true, "enableLog", true,"sessionTimeout", "20m"

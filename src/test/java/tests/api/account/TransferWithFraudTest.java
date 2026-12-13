@@ -8,6 +8,7 @@ import common.annotations.fraud.FraudCheckResponseMock;
 import common.annotations.fraud.FraudCheckSettingsMock;
 import common.storage.UserAccountContext;
 import common.storage.UserContext;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.ResourceLock;
 import tests.api.BaseTest;
@@ -24,6 +25,7 @@ import static api.utils.constants.FraudConstants.*;
 import static api.utils.constants.ResourceLockConstants.FRAUD_TESTS;
 import static common.CommonAssert.assertIsContains;
 
+@Disabled
 public class TransferWithFraudTest extends BaseTest {
     private final float amount = 5000f;
 

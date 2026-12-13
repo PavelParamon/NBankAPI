@@ -23,13 +23,11 @@ public class CreateUserTest extends BaseUITest {
     @AdminSession
     public void adminCanCreateUserTest() {
         CreateUserRequest newUser = RandomModelGenerator.generate(CreateUserRequest.class);
-        assertIsEqualTo(new AdminPanel()
-                        .open()
-                        .createNewUser(newUser)
-                        .checkAlertMessageAndAccept(AlertMessage.USER_CREATED_SUCCESSFULLY.getMessage())
-                        .getAllUsers().stream().anyMatch(userBadge -> userBadge.getUsername().equals(newUser.getUsername())),
-                CHECK_FIELD.formatted(USERNAME),
-                true);
+        new AdminPanel()
+                .open()
+                .createNewUser(newUser)
+                .checkAlertMessageAndAccept(AlertMessage.USER_CREATED_SUCCESSFULLY.getMessage())
+                .checkUserIsDisplayed(newUser.getUsername());
 
         ProfileModel profileFirstUser = getAllUsers().stream()
                 .filter(profileModel -> Objects.equals(profileModel.getUsername(), newUser.getUsername()))

@@ -1,9 +1,7 @@
 package ui.pages;
 
 import api.dto.admin.CreateUserRequest;
-import com.codeborne.selenide.ElementsCollection;
-import com.codeborne.selenide.Selectors;
-import com.codeborne.selenide.SelenideElement;
+import com.codeborne.selenide.*;
 import lombok.Getter;
 import ui.elements.UserBadge;
 
@@ -25,6 +23,14 @@ public class AdminPanel extends BasePage<AdminPanel> {
         userInput.setValue(newUser.getUsername());
         passwordInput.setValue(newUser.getPassword());
         addUserButton.click();
+        return this;
+    }
+
+    public AdminPanel checkUserIsDisplayed(String username) {
+        Selenide.Wait().until(driver ->
+                getAllUsers().stream()
+                        .anyMatch(userBadge -> userBadge.getUsername().equals(username))
+        );
         return this;
     }
 
