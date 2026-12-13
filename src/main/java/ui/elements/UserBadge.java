@@ -10,7 +10,8 @@ public class UserBadge extends BaseElement{
 
     public UserBadge(SelenideElement element) {
         super(element);
-        username = element.getText().split("\n")[0];
-        role = element.getText().split("\n")[1];
+        String[] userInfo = element.getText().split("\n");
+        username = userInfo[0];
+        role = userInfo[1];
     }
 }
