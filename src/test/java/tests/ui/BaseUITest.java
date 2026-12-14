@@ -19,7 +19,7 @@ public class BaseUITest extends BaseTest {
     @BeforeAll
     public static void setupSelenoid() {
         Configuration.remote = Config.getProperty("selenoid.url");
-        Configuration.baseUrl = Config.getProperty("ui.base.url");
+        Configuration.baseUrl = Config.getProperty("uibaseurl");
         Configuration.browserSize = Config.getProperty("ui.browserSize");
         Configuration.browser = Config.getProperty("ui.browser");
         Configuration.timeout = Long.parseLong(Config.getProperty("ui.timeout"));

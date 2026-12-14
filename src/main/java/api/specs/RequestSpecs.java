@@ -25,7 +25,7 @@ public class RequestSpecs {
                 .addFilters(
                         List.of(new RequestLoggingFilter(),
                                 new ResponseLoggingFilter()))
-                .setBaseUri(Config.getProperty("api.base.url") + Config.getProperty("apiVersion"));
+                .setBaseUri(Config.getProperty("apibaseurl") + Config.getProperty("apiVersion"));
     }
 
     public static RequestSpecification unauthSpec() {

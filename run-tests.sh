@@ -23,7 +23,7 @@ MSYS_NO_PATHCONV=1 docker run --rm --network nbank-network \
   -v "$TEST_OUTPUT_DIR/results":/app/target/surefire-reports \
   -v "$TEST_OUTPUT_DIR/report":/app/target/reports \
   -e TEST_PROFILE="$TEST_PROFILE" \
-  -e API_BASE_URL=http://nbank-backend:4111 \
+  -e APIBASEURL=http://nbank-backend:4111 \
   -e DB_POSTGRESQL_URL=jdbc:postgresql://postgres:5432/nbank \
   -e SELENOID_URL=http://selenoid:4444/wd/hub \
 $IMAGE_NAME
