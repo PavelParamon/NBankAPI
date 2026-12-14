@@ -17,17 +17,16 @@ import utils.RandomModelGenerator;
 
 import java.util.List;
 
+import static assertions.CommonAssert.assertHasSize;
 import static assertions.CommonAssert.assertIsEqualTo;
-import static assertions.ConstantsAsserts.CHECK_FIELD;
-import static assertions.ConstantsAsserts.ROLE;
+import static assertions.ConstantsAsserts.*;
 import static assertions.ModelsAssert.assertThatModels;
 import static requests.endpoints.Endpoints.*;
 import static specs.RequestSpecs.unauthSpec;
 import static specs.RequestSpecs.userSpec;
 import static specs.ResponseSpecs.successSpec;
 import static specs.ResponseSpecs.unAuthSpec;
-import static steps.AdminSteps.createUser;
-import static steps.AdminSteps.deleteUsersById;
+import static steps.AdminSteps.*;
 import static steps.AuthSteps.login;
 import static steps.CustomerSteps.getAllAccounts;
 import static utils.AuthConstants.*;
@@ -86,5 +85,6 @@ public class LoginUserTest extends BaseTest {
                 .post(loginUserRequest);
         new CrudRequesterAsResponse(CUSTOMER_GET_ACCOUNTS, unauthSpec(), unAuthSpec())
                 .get();
+        assertHasSize(CHECK_FIELD.formatted(USERS), getAllUsers(), 0);
     }
 }
