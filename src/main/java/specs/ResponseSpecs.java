@@ -49,6 +49,13 @@ public class ResponseSpecs {
                 .build();
     }
 
+    public static ResponseSpecification unAuthSpec() {
+        return defaultResponseBuilder()
+                .expectStatusCode(HttpStatus.SC_UNAUTHORIZED)
+                .expectHeader(AUTHORIZATION, Matchers.emptyOrNullString())
+                .build();
+    }
+
     public static ResponseSpecification forbiddenSpec(String errorMessage) {
         return defaultResponseBuilder()
                 .expectStatusCode(HttpStatus.SC_FORBIDDEN)
