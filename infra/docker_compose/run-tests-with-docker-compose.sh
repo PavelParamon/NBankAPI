@@ -28,6 +28,14 @@ TIMESTAMP=$(date +"%Y%m%d_%H%M%S")
 # Начинаем поиск корня проекта с директории скрипта
 PROJECT_DIR="$SCRIPT_DIR"
 
+# Переменные окружения для передачи при поднятии докер контейнера
+REQUIRED_ENV_VARS=(
+    "APIBASEURL"
+    "UIBASEURL"
+    "SELENOID_URL"
+    "SELENOID_UI_URL"
+)
+
 
 # ==================================================
 # Поиск корневой директории проекта, пока не найдём Dockerfile
@@ -216,6 +224,24 @@ docker build -t "$IMAGE_NAME" "$PROJECT_DIR"
 mkdir -p "$TEST_OUTPUT_DIR"/{logs,results,report}
 
 
+
+# ==================================================
+# Проверка, что переменные окружения REQUIRED_ENV_VARS есть в Dockerfile
+# ==================================================
+DOCKERFILE_ENV_VARS=$(grep -E '^[[:space:]]*ENV[[:space:]]+' "$PROJECT_DIR/Dockerfile" |
+    sed -E 's/^[[:space:]]*ENV[[:space:]]+//' |
+    sed -E 's/[[:space:]=].*//')
+
+for VAR in "${REQUIRED_ENV_VARS[@]}"; do
+    if ! grep -qx "$VAR" <<< "$DOCKERFILE_ENV_VARS"; then
+        echo "Ошибка: переменная $VAR отсутствует в Dockerfile"
+        exit 1
+    fi
+done
+
+echo "Все обязательные ENV-переменные найдены в Dockerfile"
+
+
 # ==================================================
 # Запуск автотестов в Docker-контейнере
 # ==================================================
@@ -233,7 +259,6 @@ MSYS_NO_PATHCONV=1 docker run --rm --network "$NETWORK_NAME" \
     -e DB_POSTGRESQL_URL=jdbc:postgresql://postgres:5432/nbank \
     -e SELENOID_URL=http://selenoid:4444/wd/hub \
     -e SELENOID_UI_URL=http://selenoid-ui:8080 \
-    -e SELENOID_UI_URL=http://localhost:8080\
     "$IMAGE_NAME"
 
 

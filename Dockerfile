@@ -7,6 +7,7 @@ ARG APIBASEURL=http://localhost:4111
 ARG UIBASEURL=http://172.30.112.1:3000
 ARG DB_POSTGRESQL_URL=jdbc:postgresql://localhost:5433/nbank
 ARG SELENOID_URL=http://localhost:4444/wd/hub
+ARG SELENOID_UI_URL=http://localhost:8080
 
 # Переменные окружения для контейнера
 ENV TEST_PROFILE=${TEST_PROFILE}
@@ -14,6 +15,7 @@ ENV APIBASEURL=${APIBASEURL}
 ENV UIBASEURL=${UIBASEURL}
 ENV DB_POSTGRESQL_URL=${DB_POSTGRESQL_URL}
 ENV SELENOID_URL=${SELENOID_URL}
+ENV SELENOID_UI_URL=${SELENOID_UI_URL}
 
 # Задаем рабочую директори.
 WORKDIR /app
