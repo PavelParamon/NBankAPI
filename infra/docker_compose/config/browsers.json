@@ -3,7 +3,7 @@
         "default": "89.0",
         "versions": {
             "89.0": {
-                "image": "selenoid/vnc:firefox:89.0",
+                "image": "selenoid/vnc:firefox_89.0",
                 "port": "4444",
                 "path": "/wd/hub"
             }

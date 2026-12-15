@@ -3,17 +3,19 @@ FROM maven:3.9.9-eclipse-temurin-21
 
 # Дефолтные значения аргументов
 ARG TEST_PROFILE=api
-ARG BASE_URL=http://localhost:4111
-ARG UI_BASEURL=http://172.30.112.1:3000
+ARG APIBASEURL=http://localhost:4111
+ARG UIBASEURL=http://172.30.112.1:3000
 ARG DB_POSTGRESQL_URL=jdbc:postgresql://localhost:5433/nbank
-ARG UI_REMOTE=http://localhost:4444/wd/hub
+ARG SELENOID_URL=http://localhost:4444/wd/hub
+ARG SELENOID_UI_URL=http://localhost:8080
 
 # Переменные окружения для контейнера
 ENV TEST_PROFILE=${TEST_PROFILE}
-ENV BASE_URL=${BASE_URL}
-ENV UI_BASEURL=${UI_BASEURL}
+ENV APIBASEURL=${APIBASEURL}
+ENV UIBASEURL=${UIBASEURL}
 ENV DB_POSTGRESQL_URL=${DB_POSTGRESQL_URL}
-ENV UI_REMOTE=${UI_REMOTE}
+ENV SELENOID_URL=${SELENOID_URL}
+ENV SELENOID_UI_URL=${SELENOID_UI_URL}
 
 # Задаем рабочую директори.
 WORKDIR /app

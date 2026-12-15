@@ -1,7 +1,10 @@
 package ui.pages;
 
 import api.dto.admin.CreateUserRequest;
-import com.codeborne.selenide.*;
+import com.codeborne.selenide.Condition;
+import com.codeborne.selenide.ElementsCollection;
+import com.codeborne.selenide.Selectors;
+import com.codeborne.selenide.SelenideElement;
 import lombok.Getter;
 import ui.elements.UserBadge;
 
@@ -26,16 +29,21 @@ public class AdminPanel extends BasePage<AdminPanel> {
         return this;
     }
 
+    private ElementsCollection getUserElements() {
+        return $(Selectors.byText("All Users"))
+                .parent()
+                .findAll("li");
+    }
+
     public AdminPanel checkUserIsDisplayed(String username) {
-        Selenide.Wait().until(driver ->
-                getAllUsers().stream()
-                        .anyMatch(userBadge -> userBadge.getUsername().equals(username))
-        );
+        getUserElements()
+                .findBy(Condition.text(username))
+                .shouldBe(Condition.visible);
+
         return this;
     }
 
     public List<UserBadge> getAllUsers() {
-        ElementsCollection elementsCollection = $(Selectors.byText("All Users")).parent().findAll("li");
-        return generatePageElement(elementsCollection, UserBadge::new);
+        return generatePageElement(getUserElements(), UserBadge::new);
     }
 }
