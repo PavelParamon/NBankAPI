@@ -19,9 +19,12 @@ public class ModelsAssert extends AbstractAssert<ModelsAssert, Object> {
         return new ModelsAssert(request, response);
     }
 
-    public ModelsAssert compare() {
+    public void isEqual() {
         ModelComparisonConfigLoader configLoader = new ModelComparisonConfigLoader("model-comparison.properties");
-        ModelComparisonConfigLoader.ComparisonRule rule = configLoader.getRuleFor(request.getClass());
+        ModelComparisonConfigLoader.ComparisonRule rule = configLoader.getRuleFor(
+                request.getClass(),
+                response.getClass()
+        );
 
         if (rule != null) {
             ModelComparator.ComparisonResult result = ModelComparator.compareFields(
@@ -36,7 +39,5 @@ public class ModelsAssert extends AbstractAssert<ModelsAssert, Object> {
         } else {
             failWithMessage("No comparison rule found for class %s", request.getClass().getSimpleName());
         }
-
-        return this;
     }
 }

@@ -1,18 +1,21 @@
 package requests.requesters;
 
 import dto.BaseModel;
+import io.restassured.response.ValidatableResponse;
 import io.restassured.specification.RequestSpecification;
 import io.restassured.specification.ResponseSpecification;
 import requests.HttpRequest;
 import requests.endpoints.Endpoints;
 import requests.interfaces.CrudInterface;
 
+import java.util.Map;
+
 public class CrudRequesterAsModel<T> extends HttpRequest implements CrudInterface {
     CrudRequesterAsResponse crudRequester;
 
-    public CrudRequesterAsModel(RequestSpecification requestSpecification, ResponseSpecification responseSpecification, Endpoints endpoint) {
-        super(requestSpecification, responseSpecification, endpoint);
-        crudRequester = new CrudRequesterAsResponse(requestSpecification, responseSpecification, endpoint);
+    public CrudRequesterAsModel(Endpoints endpoint, RequestSpecification requestSpecification, ResponseSpecification responseSpecification) {
+        super(endpoint, requestSpecification, responseSpecification);
+        crudRequester = new CrudRequesterAsResponse(endpoint, requestSpecification, responseSpecification);
     }
 
     @Override
@@ -31,12 +34,17 @@ public class CrudRequesterAsModel<T> extends HttpRequest implements CrudInterfac
     }
 
     @Override
-    public BaseModel update(BaseModel model) {
-        return null;
+    public T get(Map<String, String> pathParams) {
+        return (T) crudRequester.get(pathParams).extract().as(endpoint.getResponse());
     }
 
     @Override
-    public BaseModel create(BaseModel model) {
-        return null;
+    public T update(BaseModel model) {
+        return (T) crudRequester.update(model).extract().as(endpoint.getResponse());
+    }
+
+    @Override
+    public ValidatableResponse delete(Map<String, String> pathParams) {
+        return crudRequester.delete(pathParams);
     }
 }

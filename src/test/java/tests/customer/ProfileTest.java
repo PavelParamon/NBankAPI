@@ -1,0 +1,129 @@
+package tests.customer;
+
+import dto.account.AccountModel;
+import dto.account.TransactionModel;
+import dto.account.customer.ProfileModel;
+import dto.account.customer.ProfileUpdateRequest;
+import dto.account.customer.ProfileUpdateResponse;
+import dto.account.expected.ExpectedTransaction;
+import dto.admin.CreateUserRequest;
+import dto.admin.CreateUserResponse;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
+import requests.requesters.CrudRequesterAsResponse;
+import tests.BaseTest;
+import utils.RandomModelGenerator;
+
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.util.List;
+
+import static assertions.AccountAssert.assertTransactionAccount;
+import static assertions.CommonAssert.*;
+import static assertions.ConstantsAsserts.*;
+import static assertions.ModelsAssert.assertThatModels;
+import static dto.account.TypeTransaction.DEPOSIT;
+import static requests.endpoints.Endpoints.UPD_PROFILE;
+import static specs.RequestSpecs.userSpec;
+import static specs.ResponseSpecs.badRequestSpec;
+import static steps.AccountsSteps.createAccount;
+import static steps.AccountsSteps.depositAccount;
+import static steps.AdminSteps.createUser;
+import static steps.AdminSteps.deleteUsersById;
+import static steps.CustomerSteps.getProfile;
+import static steps.CustomerSteps.updateProfile;
+import static utils.ErrorConstants.PROFILE_UPD_SUCCESSFULLY;
+
+public class ProfileTest extends BaseTest {
+
+    private CreateUserResponse createUserResponse;
+
+    @AfterEach
+    void afterEach() {
+        deleteUsersById(createUserResponse.getId());
+    }
+
+    @Test
+    public void checkEmptyProfileTest() {
+        CreateUserRequest createUserRequest = RandomModelGenerator.generate(CreateUserRequest.class);
+        createUserResponse = createUser(createUserRequest);
+
+        ProfileModel profile = getProfile();
+        assertThatModels(profile, createUserResponse).isEqual();
+        assertIsNull(CHECK_NOT_EXIST.formatted(NAME), profile.getName());
+        assertHasSize(CHECK_FIELD.formatted(ACCOUNTS), profile.getAccounts(), 0);
+    }
+
+    @Test
+    public void checkProfileWithEmptyAccountTest() {
+        CreateUserRequest createUserRequest = RandomModelGenerator.generate(CreateUserRequest.class);
+        createUserResponse = createUser(createUserRequest);
+        createAccount();
+
+        ProfileModel profile = getProfile();
+        assertThatModels(profile, createUserResponse).isEqual();
+        assertIsNull(CHECK_NOT_EXIST.formatted(NAME), profile.getName());
+        assertHasSize(CHECK_FIELD.formatted(ACCOUNTS), profile.getAccounts(), 1);
+        assertHasSize(CHECK_FIELD.formatted(TRANSACTIONS), profile.getAccounts().getFirst().getTransactions(), 0);
+    }
+
+    @Test
+    public void checkProfileWithTransactionTest() {
+        CreateUserRequest createUserRequest = RandomModelGenerator.generate(CreateUserRequest.class);
+        createUserResponse = createUser(createUserRequest);
+        AccountModel account = createAccount();
+        long idAccount = account.getId();
+        float deposit = 100f;
+        depositAccount(idAccount, deposit);
+
+        ProfileModel profile = getProfile();
+        assertThatModels(profile, createUserResponse).isEqual();
+        assertIsNull(CHECK_NOT_EXIST.formatted(NAME), profile.getName());
+        assertHasSize(CHECK_FIELD.formatted(ACCOUNTS), profile.getAccounts(), 1);
+        List<TransactionModel> transactionList = profile.getAccounts().getFirst().getTransactions();
+        assertHasSize(CHECK_FIELD.formatted(TRANSACTIONS), transactionList, 1);
+        TransactionModel transaction = transactionList.getFirst();
+
+        assertTransactionAccount(transaction,
+                new ExpectedTransaction(deposit, DEPOSIT, LocalDateTime.now(ZoneOffset.UTC), idAccount));
+    }
+
+    @Test
+    public void changeNameCustomerTest() {
+        String newName = "FirstName SecondName";
+        CreateUserRequest createUserRequest = RandomModelGenerator.generate(CreateUserRequest.class);
+        createUserResponse = createUser(createUserRequest);
+
+        ProfileModel profile = getProfile();
+        assertThatModels(profile, createUserResponse).isEqual();
+        assertIsNull(CHECK_NOT_EXIST.formatted(NAME), profile.getName());
+
+        ProfileUpdateRequest profileUpdateRequest = ProfileUpdateRequest.builder()
+                .name(newName)
+                .build();
+        ProfileUpdateResponse profileUpdateResponse = updateProfile(profileUpdateRequest);
+        profile = getProfile();
+        assertIsEqualTo(profileUpdateResponse.getMessage(), CHECK_FIELD.formatted(MESSAGE), PROFILE_UPD_SUCCESSFULLY.getMessage());
+        assertThatModels(profile, profileUpdateResponse.getCustomer()).isEqual();
+        assertIsEqualTo(profile.getName(), CHECK_NOT_EXIST.formatted(NAME), newName);
+    }
+
+    @ParameterizedTest
+    @MethodSource("testData.CustomerTestData#methodSourceForNegativeSetNameCustomer")
+    public void negativeSetNameCustomerTest(String newName, String error) {
+        CreateUserRequest createUserRequest = RandomModelGenerator.generate(CreateUserRequest.class);
+        createUserResponse = createUser(createUserRequest);
+
+        ProfileUpdateRequest profileUpdateRequest = ProfileUpdateRequest.builder()
+                .name(newName)
+                .build();
+        new CrudRequesterAsResponse(UPD_PROFILE, userSpec(), badRequestSpec(error))
+                .update(profileUpdateRequest);
+
+        ProfileModel profile = getProfile();
+        assertIsNull(CHECK_NOT_EXIST.formatted(NAME), profile.getName());
+    }
+
+}

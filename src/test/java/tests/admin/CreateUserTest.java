@@ -1,0 +1,69 @@
+package tests.admin;
+
+import dto.admin.CreateUserRequest;
+import dto.admin.CreateUserResponse;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInfo;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
+import requests.requesters.CrudRequesterAsResponse;
+import tests.BaseTest;
+import utils.RandomModelGenerator;
+
+import static assertions.CommonAssert.assertHasSize;
+import static assertions.ConstantsAsserts.CHECK_FIELD;
+import static assertions.ConstantsAsserts.USERS;
+import static assertions.ModelsAssert.assertThatModels;
+import static requests.endpoints.Endpoints.CREATE_USER;
+import static specs.RequestSpecs.adminSpec;
+import static specs.ResponseSpecs.badRequestSpec;
+import static steps.AdminSteps.*;
+import static utils.ErrorConstants.USER_ALREADY_EXIST;
+
+public class CreateUserTest extends BaseTest {
+
+    private CreateUserResponse createUserResponse;
+
+    @AfterEach
+    void afterEach(TestInfo testInfo) {
+        String methodName = testInfo.getTestMethod()
+                .orElseThrow()
+                .getName();
+
+        if (!methodName.equals("negativeCreateUserTest")) {
+            deleteUsersById(createUserResponse.getId());
+        }
+    }
+
+    @Test
+    public void createUserTest() {
+        CreateUserRequest createUserRequest = RandomModelGenerator.generate(CreateUserRequest.class);
+        createUserResponse = createUser(createUserRequest);
+        assertThatModels(createUserRequest, createUserResponse).isEqual();
+    }
+
+    @ParameterizedTest
+    @MethodSource("testData.CreateUserTestData#methodSourceForNegativeCreateUser")
+    public void negativeCreateUserTest(String userName, String password, String role, String keyError, String[] errorMessage) {
+        CreateUserRequest createUserRequest = CreateUserRequest.builder()
+                .username(userName)
+                .password(password)
+                .role(role)
+                .build();
+
+        new CrudRequesterAsResponse(CREATE_USER, adminSpec(), badRequestSpec(keyError, errorMessage))
+                .post(createUserRequest);
+        assertHasSize(CHECK_FIELD.formatted(USERS), getAllUsers(), 0);
+    }
+
+    @Test
+    public void createDuplicateUserTest() {
+        CreateUserRequest createUserRequest = RandomModelGenerator.generate(CreateUserRequest.class);
+        createUserResponse = createUser(createUserRequest);
+        assertHasSize(CHECK_FIELD.formatted(USERS), getAllUsers(), 1);
+        new CrudRequesterAsResponse(CREATE_USER, adminSpec(), badRequestSpec(USER_ALREADY_EXIST.getMessage().formatted(createUserRequest.getUsername())))
+                .post(createUserRequest);
+        assertHasSize(CHECK_FIELD.formatted(USERS), getAllUsers(), 1);
+    }
+}

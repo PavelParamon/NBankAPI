@@ -6,27 +6,50 @@ import java.util.List;
 
 public class ModelComparator {
 
-    public static <A, B> ComparisonResult compareFields(
-            A request,
-            B response,
+    public static <A, E> ComparisonResult compareFields(
+            A actual,
+            E expected,
             List<ModelComparisonConfigLoader.FieldMapping> fieldMappings
     ) {
         List<Mismatch> mismatches = new ArrayList<>();
 
         for (var mapping : fieldMappings) {
 
-            Object value1 = getFieldValue(request, mapping.getRequestField());
-            Object value2 = getFieldValue(response, mapping.getResponseField());
+            Object actualValue = getFieldValue(
+                    actual,
+                    mapping.getActualField()
+            );
 
-            boolean matches = mapping.getOperator().compare(value1, value2);
+            Object expectedValue = null;
+
+            if (!mapping.getOperator().isUnary()) {
+                expectedValue = getFieldValue(
+                        expected,
+                        mapping.getExpectedField()
+                );
+            }
+
+            boolean matches = mapping.getOperator().compare(
+                    actualValue,
+                    expectedValue
+            );
 
             if (!matches) {
+                String fieldName = mapping.getActualField();
+
+                if (!mapping.getOperator().isUnary()) {
+                    fieldName += " " + mapping.getOperator()
+                            + " " + mapping.getExpectedField();
+                } else {
+                    fieldName += " " + mapping.getOperator();
+                }
+
                 mismatches.add(new Mismatch(
-                        mapping.getRequestField() + " " +
-                                mapping.getOperator() + " " +
-                                mapping.getResponseField(),
-                        value1,
-                        value2
+                        fieldName,
+                        mapping.getOperator().isUnary()
+                                ? mapping.getOperator().name()
+                                : expectedValue,
+                        actualValue
                 ));
             }
         }

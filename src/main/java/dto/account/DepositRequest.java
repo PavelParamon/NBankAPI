@@ -1,4 +1,4 @@
-package dto.request;
+package dto.account;
 
 import dto.BaseModel;
 import lombok.AllArgsConstructor;
@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-public class LoginUserRequest extends BaseModel {
-    String username;
-    String password;
+public class DepositRequest extends BaseModel {
+    long id;
+    float balance;
 }

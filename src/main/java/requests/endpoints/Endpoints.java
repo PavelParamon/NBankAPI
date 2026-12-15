@@ -1,11 +1,14 @@
 package requests.endpoints;
 
-import dto.models.AccountModel;
 import dto.BaseModel;
-import dto.request.CreateUserRequest;
-import dto.request.LoginUserRequest;
-import dto.response.CreateUserResponse;
-import dto.response.LoginUserResponse;
+import dto.account.*;
+import dto.account.customer.ProfileModel;
+import dto.account.customer.ProfileUpdateRequest;
+import dto.account.customer.ProfileUpdateResponse;
+import dto.admin.CreateUserRequest;
+import dto.admin.CreateUserResponse;
+import dto.login.LoginUserRequest;
+import dto.login.LoginUserResponse;
 import io.restassured.common.mapper.TypeRef;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -22,6 +25,19 @@ public enum Endpoints {
     CUSTOMER_GET_ACCOUNTS("/customer/accounts", null, new TypeRef<List<AccountModel>>() {
     }),
     CREATE_ACCOUNT("/accounts", null, new TypeRef<AccountModel>() {
+    }),
+    DELETE_USER("/admin/users/{id}", null, null),
+    GET_ALL_USERS("/admin/users", null, new TypeRef<List<ProfileModel>>() {
+    }),
+    DEPOSIT("/accounts/deposit", DepositRequest.class, new TypeRef<AccountModel>() {
+    }),
+    TRANSFER("/accounts/transfer", TransferModelRequest.class, new TypeRef<TransferModelResponse>() {
+    }),
+    TRANSACTIONS("/accounts/{id}/transactions", null, new TypeRef<List<TransactionModel>>() {
+    }),
+    GET_PROFILE("/customer/profile", null, new TypeRef<ProfileModel>() {
+    }),
+    UPD_PROFILE("/customer/profile", ProfileUpdateRequest.class, new TypeRef<ProfileUpdateResponse>() {
     });
 
     private final String url;
