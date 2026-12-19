@@ -3,6 +3,7 @@ package tests.ui.account;
 import api.dto.account.AccountModel;
 import api.dto.account.TransferModelRequest;
 import api.dto.admin.CreateUserResponse;
+import com.codeborne.selenide.Selenide;
 import common.annotations.UserSession;
 import common.storage.UserContext;
 import org.junit.jupiter.api.Test;
@@ -171,7 +172,9 @@ public class TransferTest extends BaseUITest {
                 .open()
                 .clickTransferAgain();
 
+        Selenide.sleep(10000);
         List<TransactionElement> transactions = transferPage.getAllTransaction();
+
 
         System.out.println("TRANSACTIONS COUNT: " + transactions.size());
 
