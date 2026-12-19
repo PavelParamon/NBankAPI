@@ -1,7 +1,9 @@
 name: Run tests
 
 # триггер
-on: [ push, workflow_dispatch ]
+on:
+  push:
+  workflow_dispatch:
 
 jobs: # аналог этапов
   run-tests:
