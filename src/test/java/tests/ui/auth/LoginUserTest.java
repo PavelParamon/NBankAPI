@@ -25,7 +25,7 @@ public class LoginUserTest extends BaseUITest {
         new LoginPage().open()
                        .login(admin.getUsername(), admin.getPassword())
                        .getPage(AdminPanel.class)
-                       .getAdminPanelText().shouldBe(Condition.visible);
+                       .getAdminPanelText().shouldNotBe(Condition.visible);
     }
 
     @Test

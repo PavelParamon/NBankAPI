@@ -2,7 +2,7 @@ package ui.elements;
 
 import com.codeborne.selenide.ElementsCollection;
 import com.codeborne.selenide.SelenideElement;
-import org.openqa.selenium.*;
+import org.openqa.selenium.By;
 
 public abstract class BaseElement {
     protected final SelenideElement element;
