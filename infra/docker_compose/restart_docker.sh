@@ -17,4 +17,4 @@ while IFS= read -r image; do
 done <<< "$images"
 
 echo ">>> Запуск Docker Compose"
-docker compose up
+docker compose up -d
