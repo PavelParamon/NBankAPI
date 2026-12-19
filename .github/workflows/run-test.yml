@@ -30,9 +30,3 @@ jobs: # аналог этапов
 
       - name: Run tests
         run: chmod +x mvnw && ./mvnw clean test -q
-        env:
-          APIBASEURL: http://backend:4111
-          UIBASEURL: http://frontend
-          DB_POSTGRESQL_URL: jdbc:postgresql://postgres:5432/nbank
-          SELENOID_URL: http://selenoid:4444/wd/hub
-          SELENOID_UI_URL: http://selenoid-ui:8080
