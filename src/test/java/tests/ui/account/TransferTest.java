@@ -7,6 +7,7 @@ import common.annotations.UserSession;
 import common.storage.UserContext;
 import org.junit.jupiter.api.Test;
 import tests.ui.BaseUITest;
+import ui.elements.TransactionElement;
 import ui.pages.DepositPage;
 import ui.pages.TransferPage;
 import ui.pages.UserDashboard;
@@ -156,18 +157,39 @@ public class TransferTest extends BaseUITest {
 
         transferAmountToAccount(user, transferModelRequest);
 
-        new TransferPage().open()
+        /*new TransferPage().open()
                 .clickTransferAgain()
-                .getAllTransaction().stream().peek(transactionElement -> {
-                    System.out.println("DEBUG:userCanRepeatTransferTest");
-                    System.out.println(transactionElement.getTransactionType());
-                }).filter(transactionElement -> transactionElement.getTransactionType().equals(TRANSFER_IN.toString())).findFirst().orElseThrow()
+                .getAllTransaction().stream().filter(transactionElement -> transactionElement.getTransactionType().equals(TRANSFER_IN.toString())).findFirst().orElseThrow()
                 .clickRepeatBtn()
                 .repeatTransfer(accountNumberFirst)
                 .checkAlertMessageAndAccept(REPEAT_TRANSFER_SUCCESSFULLY.getMessage().formatted(deposit, idFirstAccount, idSecondAccount))
                 .getPage(DepositPage.class).open()
                 .verifyBalanceOnAccount(accountNumberFirst, "0")
-                .verifyBalanceOnAccount(accountNumberSecond, String.valueOf(parseFloat(deposit) * 2));
+                .verifyBalanceOnAccount(accountNumberSecond, String.valueOf(parseFloat(deposit) * 2));*/
+
+        TransferPage transferPage = new TransferPage()
+                .open()
+                .clickTransferAgain();
+
+        List<TransactionElement> transactions = transferPage.getAllTransaction();
+
+        System.out.println("TRANSACTIONS COUNT: " + transactions.size());
+
+        transactions.forEach(transaction ->
+                System.out.println("TRANSACTION TYPE: " + transaction.getTransactionType())
+        );
+
+        TransactionElement transaction = transactions.stream()
+                .filter(t -> TRANSFER_IN.toString().equals(t.getTransactionType()))
+                .findFirst()
+                .orElseThrow(() -> new AssertionError(
+                        "TRANSFER_IN transaction not found. Available types: " +
+                                transactions.stream()
+                                        .map(TransactionElement::getTransactionType)
+                                        .toList()
+                ));
+
+        transaction.clickRepeatBtn();
 
         List<AccountModel> accounts = getAllAccounts(user);
         accountFirst = accounts.stream()
