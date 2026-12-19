@@ -25,7 +25,13 @@ import java.util.Objects;
 
 import static api.assertions.AccountAssert.assertAccount;
 import static api.assertions.AccountAssert.assertTransactionAccount;
-import static api.assertions.ConstantsAsserts.*;
+import static api.assertions.ConstantsAsserts.ACCOUNTS;
+import static api.assertions.ConstantsAsserts.BALANCE;
+import static api.assertions.ConstantsAsserts.CHECK_COUNT;
+import static api.assertions.ConstantsAsserts.CHECK_FIELD;
+import static api.assertions.ConstantsAsserts.CHECK_RECORD_EXIST;
+import static api.assertions.ConstantsAsserts.CHECK_RECORD_NOT_EXIST;
+import static api.assertions.ConstantsAsserts.TRANSACTIONS;
 import static api.assertions.ModelsAssert.assertThatModels;
 import static api.dto.account.TypeTransaction.DEPOSIT;
 import static api.specs.RequestSpecs.userSpec;
@@ -38,7 +44,10 @@ import static api.steps.db.AccountsSteps.selectFromAccountsByCustomerId;
 import static api.steps.db.AccountsSteps.selectFromAccountsById;
 import static api.steps.db.TransactionsSteps.selectFromTransactionsByAccountId;
 import static api.utils.constants.ErrorConstants.UNAUTHORIZED_ACCESS;
-import static common.CommonAssert.*;
+import static common.CommonAssert.assertHasSize;
+import static common.CommonAssert.assertIsEqualTo;
+import static common.CommonAssert.assertIsNotNull;
+import static common.CommonAssert.assertIsNull;
 
 public class DepositAccountTest extends BaseTest {
 
@@ -54,29 +63,36 @@ public class DepositAccountTest extends BaseTest {
 
         AccountsDao accountsDB = selectFromAccountsById(accountId);
         assertIsNotNull(CHECK_RECORD_EXIST.formatted(ACCOUNTS), accountsDB);
-        assertThatModels(new ExpectedAccountDB(deposit, account.getAccountNumber(), user.getId()), accountsDB).isEqual();
+        assertThatModels(new ExpectedAccountDB(deposit, account.getAccountNumber(),
+                                               user.getId()), accountsDB).isEqual();
 
         List<TransactionsDao> transactionsDaoList = selectFromTransactionsByAccountId(accountId);
         assertHasSize(CHECK_COUNT.formatted(TRANSACTIONS), transactionsDaoList, 1);
         TransactionsDao transactionsFirstDB = transactionsDaoList.getFirst();
-        assertThatModels(new ExpectedTransactionDB(deposit, DEPOSIT.name(), account.getId(), account.getId()), transactionsFirstDB).isEqual();
+        assertThatModels(new ExpectedTransactionDB(deposit, DEPOSIT.name(), account.getId(),
+                                                   account.getId()), transactionsFirstDB).isEqual();
 
         AccountModel accountAfterDeposits = depositAccount(user, account, deposit);
         assertAccount(accountAfterDeposits,
-                new ExpectedAccount(accountId, account.getAccountNumber()));
+                      new ExpectedAccount(accountId, account.getAccountNumber()));
         assertTransactionAccount(accountAfterDeposits.getTransactions().getLast(),
-                new ExpectedTransaction(deposit, DEPOSIT, LocalDateTime.now(ZoneOffset.UTC), accountId));
+                                 new ExpectedTransaction(deposit, DEPOSIT,
+                                                         LocalDateTime.now(ZoneOffset.UTC), accountId));
         assertHasSize(CHECK_FIELD.formatted(TRANSACTIONS), accountAfterDeposits.getTransactions(), 2);
 
         accountsDB = selectFromAccountsById(accountId);
-        assertThatModels(new ExpectedAccountDB(deposit * 2, account.getAccountNumber(), user.getId()), accountsDB).isEqual();
+        assertThatModels(new ExpectedAccountDB(deposit * 2, account.getAccountNumber(),
+                                               user.getId()), accountsDB).isEqual();
 
         transactionsDaoList = selectFromTransactionsByAccountId(accountId);
         assertHasSize(CHECK_COUNT.formatted(TRANSACTIONS), transactionsDaoList, 2);
-        TransactionsDao transactionsSecondDB = transactionsDaoList.stream()
-                .filter(transactionsDao -> !Objects.equals(transactionsDao.getId(), transactionsFirstDB.getId()))
-                .findFirst().orElseThrow();
-        assertThatModels(new ExpectedTransactionDB(deposit, DEPOSIT.name(), account.getId(), account.getId()), transactionsSecondDB).isEqual();
+        TransactionsDao transactionsSecondDB =
+            transactionsDaoList.stream()
+                               .filter(transactionsDao ->
+                                           !Objects.equals(transactionsDao.getId(), transactionsFirstDB.getId()))
+                               .findFirst().orElseThrow();
+        assertThatModels(new ExpectedTransactionDB(deposit, DEPOSIT.name(), account.getId(),
+                                                   account.getId()), transactionsSecondDB).isEqual();
     }
 
     @ParameterizedTest
@@ -88,15 +104,17 @@ public class DepositAccountTest extends BaseTest {
         long idAccount = account.getId();
 
         DepositRequest depositRequest = DepositRequest.builder()
-                .id(account.getId())
-                .accountNumber(account.getAccountNumber())
-                .balance(deposit)
-                .build();
+                                                      .id(account.getId())
+                                                      .accountNumber(account.getAccountNumber())
+                                                      .balance(deposit)
+                                                      .build();
         new CrudRequesterAsResponse(Endpoints.DEPOSIT, userSpec(user), badRequestSpec(errorMessage))
-                .post(depositRequest);
+            .post(depositRequest);
 
         account = getAllAccounts(user).stream()
-                .filter(accountModel -> accountModel.getId() == idAccount).findFirst().orElseThrow();
+                                      .filter(accountModel ->
+                                                  accountModel.getId() == idAccount)
+                                      .findFirst().orElseThrow();
         assertIsEqualTo(account.getBalance(), CHECK_FIELD.formatted(BALANCE), 0f);
 
         AccountsDao accountsDB = selectFromAccountsById(idAccount);
@@ -118,11 +136,11 @@ public class DepositAccountTest extends BaseTest {
         CreateUserResponse user = UserContext.getUser(1);
 
         DepositRequest depositRequest = DepositRequest.builder()
-                .id(notExistAccountId)
-                .balance(1F)
-                .build();
+                                                      .id(notExistAccountId)
+                                                      .balance(1F)
+                                                      .build();
         new CrudRequesterAsResponse(Endpoints.DEPOSIT, userSpec(user), forbiddenSpec(UNAUTHORIZED_ACCESS.getMessage()))
-                .post(depositRequest);
+            .post(depositRequest);
 
         assertHasSize(CHECK_FIELD.formatted(ACCOUNTS), getAllAccounts(user), 0);
 
@@ -142,14 +160,17 @@ public class DepositAccountTest extends BaseTest {
         long idSecondAccount = accountSecondUser.getId();
 
         DepositRequest depositRequest = DepositRequest.builder()
-                .id(idFirstAccount)
-                .balance(1F)
-                .build();
-        new CrudRequesterAsResponse(Endpoints.DEPOSIT, userSpec(userSecond), forbiddenSpec(UNAUTHORIZED_ACCESS.getMessage()))
-                .post(depositRequest);
+                                                      .id(idFirstAccount)
+                                                      .balance(1F)
+                                                      .build();
+        new CrudRequesterAsResponse(Endpoints.DEPOSIT, userSpec(userSecond),
+                                    forbiddenSpec(UNAUTHORIZED_ACCESS.getMessage()))
+            .post(depositRequest);
 
         accountSecondUser = getAllAccounts(userSecond).stream()
-                .filter(accountModel -> accountModel.getId() == idSecondAccount).findFirst().orElseThrow();
+                                                      .filter(accountModel ->
+                                                                  accountModel.getId() == idSecondAccount)
+                                                      .findFirst().orElseThrow();
         assertIsEqualTo(accountSecondUser.getBalance(), CHECK_FIELD.formatted(BALANCE), 0f);
 
         AccountsDao accountFirstUSerDB = selectFromAccountsById(idFirstAccount);
@@ -157,7 +178,9 @@ public class DepositAccountTest extends BaseTest {
         assertIsEqualTo(accountFirstUSerDB.getBalance(), CHECK_FIELD.formatted(BALANCE), 0f);
 
         accountFirstUser = getAllAccounts(userFirst).stream()
-                .filter(accountModel -> accountModel.getId() == idFirstAccount).findFirst().orElseThrow();
+                                                    .filter(accountModel ->
+                                                                accountModel.getId() == idFirstAccount)
+                                                    .findFirst().orElseThrow();
         assertIsEqualTo(accountFirstUser.getBalance(), CHECK_FIELD.formatted(BALANCE), 0f);
 
         AccountsDao accountSecondUSerDB = selectFromAccountsById(idSecondAccount);

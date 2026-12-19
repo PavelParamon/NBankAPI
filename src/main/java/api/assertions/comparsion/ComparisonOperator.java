@@ -42,8 +42,8 @@ public enum ComparisonOperator {
                 }
 
                 throw new IllegalArgumentException(
-                        "NOT_EMPTY operator does not support type: "
-                                + value.getClass().getName()
+                    "NOT_EMPTY operator does not support type: "
+                        + value.getClass().getName()
                 );
             }
         };

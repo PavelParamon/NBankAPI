@@ -10,7 +10,7 @@ public class AdminSessionExtension implements BeforeEachCallback {
     @Override
     public void beforeEach(ExtensionContext context) throws Exception {
         AdminSession adminSession = context.getRequiredTestMethod().getAnnotation(AdminSession.class);
-        if(adminSession != null){
+        if (adminSession != null) {
             authAsAdmin();
         }
     }

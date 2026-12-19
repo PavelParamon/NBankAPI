@@ -20,10 +20,10 @@ public class CreateUserRequest extends BaseModel {
     @GeneratingRule(regexp = "^USER$")
     private String role;
 
-    public static CreateUserRequest getAdminUser(){
+    public static CreateUserRequest getAdminUser() {
         return CreateUserRequest.builder()
-                .username(Config.getProperty("admin.username"))
-                .password(Config.getProperty("admin.password"))
-                .build();
+                                .username(Config.getProperty("admin.username"))
+                                .password(Config.getProperty("admin.password"))
+                                .build();
     }
 }

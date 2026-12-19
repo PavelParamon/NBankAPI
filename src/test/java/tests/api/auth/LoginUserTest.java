@@ -33,8 +33,8 @@ public class LoginUserTest extends BaseTest {
     @AfterEach
     void afterEach(TestInfo testInfo) {
         String methodName = testInfo.getTestMethod()
-                .orElseThrow()
-                .getName();
+                                    .orElseThrow()
+                                    .getName();
 
         if (methodName.equals("userGetTokenTest")) {
             deleteUsersById(createUserResponse.getId());
@@ -45,9 +45,9 @@ public class LoginUserTest extends BaseTest {
     @Test
     public void adminGetTokenTest() {
         LoginUserRequest loginUserRequest = LoginUserRequest.builder()
-                .username(ADMIN.getUsername())
-                .password(ADMIN.getPassword())
-                .build();
+                                                            .username(ADMIN.getUsername())
+                                                            .password(ADMIN.getPassword())
+                                                            .build();
 
         LoginUserResponse loginUserResponse = login(loginUserRequest);
         assertThatModels(loginUserRequest, loginUserResponse).isEqual();
@@ -60,9 +60,9 @@ public class LoginUserTest extends BaseTest {
         createUserResponse = createUser(createUserRequest);
 
         LoginUserRequest loginUserRequest = LoginUserRequest.builder()
-                .username(createUserRequest.getUsername())
-                .password(createUserRequest.getPassword())
-                .build();
+                                                            .username(createUserRequest.getUsername())
+                                                            .password(createUserRequest.getPassword())
+                                                            .build();
         LoginUserResponse loginUserResponse = login(loginUserRequest);
 
         assertThatModels(loginUserRequest, loginUserResponse).isEqual();
@@ -72,11 +72,12 @@ public class LoginUserTest extends BaseTest {
     @Test
     public void negativeGetTokenTest() {
         LoginUserRequest loginUserRequest = LoginUserRequest.builder()
-                .username(NOT_EXIST_USER.getUsername())
-                .password(NOT_EXIST_USER.getPassword())
-                .build();
+                                                            .username(NOT_EXIST_USER.getUsername())
+                                                            .password(NOT_EXIST_USER.getPassword())
+                                                            .build();
 
-        new CrudRequesterAsResponse(LOGIN, unauthSpec(), unAuthSpec(INVALID_CRED.getErrorKey(), INVALID_CRED.getMessage()))
-                .post(loginUserRequest);
+        new CrudRequesterAsResponse(LOGIN, unauthSpec(), unAuthSpec(INVALID_CRED.getErrorKey(),
+                                                                    INVALID_CRED.getMessage()))
+            .post(loginUserRequest);
     }
 }

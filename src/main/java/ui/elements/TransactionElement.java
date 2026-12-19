@@ -6,15 +6,15 @@ import lombok.Getter;
 import ui.pages.TransferPage;
 
 public class TransactionElement extends BaseElement {
-    private SelenideElement repeatBtn;
+    private final SelenideElement repeatBtn;
     @Getter
-    private String transactionType;
+    private final String transactionType;
 
     public TransactionElement(SelenideElement element) {
         super(element);
         transactionType = element
-                .getText()
-                .split(" - ")[0];
+            .getText()
+            .split(" - ")[0];
         repeatBtn = element.$(Selectors.withText("Repeat"));
     }
 

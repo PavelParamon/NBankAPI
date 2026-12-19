@@ -22,15 +22,15 @@ public class ModelsAssert extends AbstractAssert<ModelsAssert, Object> {
     public void isEqual() {
         ModelComparisonConfigLoader configLoader = new ModelComparisonConfigLoader("model-comparison.properties");
         ModelComparisonConfigLoader.ComparisonRule rule = configLoader.getRuleFor(
-                request.getClass(),
-                response.getClass()
+            request.getClass(),
+            response.getClass()
         );
 
         if (rule != null) {
             ModelComparator.ComparisonResult result = ModelComparator.compareFields(
-                    request,
-                    response,
-                    rule.getFieldMappings()
+                request,
+                response,
+                rule.getFieldMappings()
             );
 
             if (!result.isSuccess()) {

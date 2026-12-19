@@ -7,9 +7,9 @@ import static api.configs.Config.getProperty;
 @Getter
 public enum DataBase {
     PG(
-            getProperty("db.postgresql.url"),
-            getProperty("db.postgresql.username"),
-            getProperty("db.postgresql.password")
+        getProperty("db.postgresql.url"),
+        getProperty("db.postgresql.username"),
+        getProperty("db.postgresql.password")
     );
 
     private final String database;

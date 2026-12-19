@@ -12,13 +12,19 @@ import java.util.List;
 import java.util.Objects;
 
 import static api.assertions.AccountAssert.assertCreatedAccount;
-import static api.assertions.ConstantsAsserts.*;
+import static api.assertions.ConstantsAsserts.ACCOUNTS;
+import static api.assertions.ConstantsAsserts.BALANCE;
+import static api.assertions.ConstantsAsserts.CHECK_COUNT;
+import static api.assertions.ConstantsAsserts.CHECK_FIELD;
+import static api.assertions.ConstantsAsserts.CHECK_RECORD_EXIST;
 import static api.assertions.ModelsAssert.assertThatModels;
 import static api.steps.api.AccountsSteps.createAccount;
 import static api.steps.api.CustomerSteps.getAllAccounts;
 import static api.steps.db.AccountsSteps.selectFromAccountsByCustomerId;
 import static api.steps.db.AccountsSteps.selectFromAccountsById;
-import static common.CommonAssert.*;
+import static common.CommonAssert.assertHasSize;
+import static common.CommonAssert.assertIsEqualTo;
+import static common.CommonAssert.assertIsNotNull;
 
 public class CreateAccountTest extends BaseTest {
 
@@ -61,8 +67,10 @@ public class CreateAccountTest extends BaseTest {
         assertHasSize(CHECK_FIELD.formatted(ACCOUNTS), accounts, 2);
         String secondAccountNumber = createAccountResponse.getAccountNumber();
         AccountModel secondAccount = accounts.stream()
-                .filter(accountModel -> Objects.equals(accountModel.getAccountNumber(), secondAccountNumber))
-                .findFirst().orElseThrow();
+                                             .filter(accountModel ->
+                                                         Objects.equals(accountModel.getAccountNumber(),
+                                                                        secondAccountNumber))
+                                             .findFirst().orElseThrow();
         assertThatModels(secondAccount, createAccountResponse).isEqual();
 
         accountsDB = selectFromAccountsByCustomerId(user.getId());

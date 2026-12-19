@@ -11,16 +11,21 @@ public class TimingExtension implements BeforeTestExecutionCallback, AfterTestEx
     private final Map<String, Long> startTimes = new HashMap<>();
 
     @Override
-    public void beforeTestExecution(ExtensionContext extensionContext) throws Exception {
-        String testName = extensionContext.getRequiredTestClass().getPackageName() + "." + extensionContext.getDisplayName();
+    public void beforeTestExecution(ExtensionContext extensionContext) {
+        String testName = extensionContext.getRequiredTestClass()
+                                          .getPackageName() + "." + extensionContext.getDisplayName();
         startTimes.put(testName, System.currentTimeMillis());
         System.out.println("Thread " + Thread.currentThread().getName() + ": Test started " + testName);
     }
 
     @Override
-    public void afterTestExecution(ExtensionContext extensionContext) throws Exception {
-        String testName = extensionContext.getRequiredTestClass().getPackageName() + "." + extensionContext.getDisplayName();
+    public void afterTestExecution(ExtensionContext extensionContext) {
+        String testName = extensionContext.getRequiredTestClass()
+                                          .getPackageName() + "." + extensionContext.getDisplayName();
         Long testDuration = System.currentTimeMillis() - startTimes.get(testName);
-        System.out.println("Thread " + Thread.currentThread().getName() + ": Test finished " + testName + ", test duration " + testDuration + " ms");
+        System.out.println("Thread " + Thread.currentThread().getName() +
+                               ": Test finished " +
+                               testName + ", test duration " +
+                               testDuration + " ms");
     }
 }

@@ -10,25 +10,25 @@ import static api.utils.db.tables.CustomersTable.CUSTOMERS;
 
 public abstract class CustomersSteps {
 
-    public static CustomersDao selectFromCustomersById(long id){
+    public static CustomersDao selectFromCustomersById(long id) {
         return PG_DSL
-                .selectFrom(CUSTOMERS)
-                .where(CustomersTable.ID.eq(id))
-                .fetchOneInto(CustomersDao.class);
+            .selectFrom(CUSTOMERS)
+            .where(CustomersTable.ID.eq(id))
+            .fetchOneInto(CustomersDao.class);
     }
 
-    public static CustomersDao selectFromCustomersByUsername(String username){
+    public static CustomersDao selectFromCustomersByUsername(String username) {
         return PG_DSL
-                .selectFrom(CUSTOMERS)
-                .where(CustomersTable.USERNAME.eq(username))
-                .fetchOneInto(CustomersDao.class);
+            .selectFrom(CUSTOMERS)
+            .where(CustomersTable.USERNAME.eq(username))
+            .fetchOneInto(CustomersDao.class);
     }
 
-    public static List<CustomersDao> selectAllFromCustomersByUsername(String username){
+    public static List<CustomersDao> selectAllFromCustomersByUsername(String username) {
         return PG_DSL
-                .selectFrom(CUSTOMERS)
-                .where(CustomersTable.USERNAME.eq(username))
-                .fetchInto(CustomersDao.class);
+            .selectFrom(CUSTOMERS)
+            .where(CustomersTable.USERNAME.eq(username))
+            .fetchInto(CustomersDao.class);
     }
 
 }

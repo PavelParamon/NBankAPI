@@ -2,7 +2,6 @@ package tests.ui.account;
 
 import api.dto.account.AccountModel;
 import api.dto.account.TransactionModel;
-import api.dto.admin.CreateUserRequest;
 import api.dto.admin.CreateUserResponse;
 import common.annotations.UserSession;
 import common.storage.UserContext;
@@ -13,7 +12,10 @@ import ui.pages.UserDashboard;
 
 import java.util.List;
 
-import static api.assertions.ConstantsAsserts.*;
+import static api.assertions.ConstantsAsserts.BALANCE;
+import static api.assertions.ConstantsAsserts.CHECK_COUNT;
+import static api.assertions.ConstantsAsserts.CHECK_FIELD;
+import static api.assertions.ConstantsAsserts.TRANSACTIONS;
 import static api.steps.api.AccountsSteps.createAccount;
 import static api.steps.api.CustomerSteps.getAllAccounts;
 import static common.CommonAssert.assertHasSize;
@@ -33,13 +35,14 @@ public class DepositAccountTest extends BaseUITest {
         String accountNumber = account.getAccountNumber();
 
         new UserDashboard().open()
-                .goToDepositMoney()
-                .depositMoney(accountNumber, deposit)
-                .checkAlertMessageAndAccept(DEPOSIT_SUCCESSFULLY.getMessage().formatted(deposit, accountNumber))
-                .getPage(UserDashboard.class)
-                .verifyWelcomeTextAsDefaultName()
-                .getPage(DepositPage.class).open()
-                .verifyBalanceOnAccount(accountNumber, deposit);
+                           .goToDepositMoney()
+                           .depositMoney(accountNumber, deposit)
+                           .checkAlertMessageAndAccept(DEPOSIT_SUCCESSFULLY.getMessage()
+                                                                           .formatted(deposit, accountNumber))
+                           .getPage(UserDashboard.class)
+                           .verifyWelcomeTextAsDefaultName()
+                           .getPage(DepositPage.class).open()
+                           .verifyBalanceOnAccount(accountNumber, deposit);
 
         account = getAllAccounts(user).getFirst();
         assertIsEqualTo(account.getBalance(), CHECK_FIELD.formatted(BALANCE), parseFloat(deposit));
@@ -54,9 +57,10 @@ public class DepositAccountTest extends BaseUITest {
         String accountNumber = account.getAccountNumber();
 
         new UserDashboard().open()
-                .goToDepositMoney()
-                .depositMoney(accountNumber, deposit).checkAlertMessageAndAccept(DEPOSIT_ERROR.getMessage().formatted(deposit, accountNumber))
-                .verifyBalanceOnAccount(accountNumber, "0");
+                           .goToDepositMoney()
+                           .depositMoney(accountNumber, deposit)
+                           .checkAlertMessageAndAccept(DEPOSIT_ERROR.getMessage().formatted(deposit, accountNumber))
+                           .verifyBalanceOnAccount(accountNumber, "0");
 
         account = getAllAccounts(user).getFirst();
         assertIsEqualTo(account.getBalance(), CHECK_FIELD.formatted(BALANCE), 0f);

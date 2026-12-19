@@ -8,14 +8,14 @@ import static com.codeborne.selenide.Selenide.$;
 
 public class ProfilePage extends BasePage<ProfilePage> {
     protected final SelenideElement editInput = $(Selectors.byPlaceholder("Enter new name"));
-    protected final SelenideElement saveBtn = $(Selectors.withText("Save Changes"));;
+    protected final SelenideElement saveBtn = $(Selectors.withText("Save Changes"));
 
     @Override
     protected String url() {
         return "/edit-profile";
     }
 
-    public ProfilePage editProfile(String newName){
+    public ProfilePage editProfile(String newName) {
         editInput.shouldBe(Condition.visible, Condition.enabled);
         editInput.click();
         editInput.clear();

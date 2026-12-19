@@ -23,20 +23,34 @@ import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
 
-import static api.assertions.AccountAssert.*;
-import static api.assertions.ConstantsAsserts.*;
+import static api.assertions.AccountAssert.assertAccount;
+import static api.assertions.AccountAssert.assertTransactionAccount;
+import static api.assertions.AccountAssert.assertTransferToAccount;
+import static api.assertions.ConstantsAsserts.ACCOUNTS;
+import static api.assertions.ConstantsAsserts.BALANCE;
+import static api.assertions.ConstantsAsserts.CHECK_COUNT;
+import static api.assertions.ConstantsAsserts.CHECK_FIELD;
+import static api.assertions.ConstantsAsserts.CHECK_RECORD_EXIST;
+import static api.assertions.ConstantsAsserts.CHECK_RECORD_NOT_EXIST;
+import static api.assertions.ConstantsAsserts.TRANSACTIONS;
 import static api.assertions.ModelsAssert.assertThatModels;
 import static api.dto.account.TypeTransaction.TRANSFER_IN;
 import static api.dto.account.TypeTransaction.TRANSFER_OUT;
 import static api.requests.endpoints.Endpoints.TRANSFER;
 import static api.specs.RequestSpecs.userSpec;
 import static api.specs.ResponseSpecs.badRequestSpec;
-import static api.steps.api.AccountsSteps.*;
+import static api.steps.api.AccountsSteps.createAccount;
+import static api.steps.api.AccountsSteps.depositAccount;
+import static api.steps.api.AccountsSteps.getAllTransactions;
+import static api.steps.api.AccountsSteps.transferAmountToAccount;
 import static api.steps.api.CustomerSteps.getAllAccounts;
 import static api.steps.db.AccountsSteps.selectFromAccountsById;
 import static api.steps.db.TransactionsSteps.selectFromTransactionsByAccountId;
 import static api.utils.constants.ErrorConstants.INVALID_TRANSFER;
-import static common.CommonAssert.*;
+import static common.CommonAssert.assertHasSize;
+import static common.CommonAssert.assertIsEqualTo;
+import static common.CommonAssert.assertIsNotNull;
+import static common.CommonAssert.assertIsNull;
 
 public class TransferAccountTest extends BaseTest {
 
@@ -55,7 +69,8 @@ public class TransferAccountTest extends BaseTest {
 
         AccountsDao accountFirstDB = selectFromAccountsById(idFirstAccount);
         assertIsNotNull(CHECK_RECORD_EXIST.formatted(ACCOUNTS), accountFirstDB);
-        assertThatModels(new ExpectedAccountDB(transferAmount, accountFirstUser.getAccountNumber(), userFirst.getId()), accountFirstDB).isEqual();
+        assertThatModels(new ExpectedAccountDB(transferAmount, accountFirstUser.getAccountNumber(),
+                                               userFirst.getId()), accountFirstDB).isEqual();
 
         CreateUserResponse userSecond = UserContext.getUser(2);
         AccountModel accountSecondUser = createAccount(userSecond);
@@ -64,68 +79,86 @@ public class TransferAccountTest extends BaseTest {
 
         AccountsDao accountSecondDB = selectFromAccountsById(idSecondAccount);
         assertIsNotNull(CHECK_RECORD_EXIST.formatted(ACCOUNTS), accountSecondDB);
-        assertThatModels(new ExpectedAccountDB(0f, accountSecondUser.getAccountNumber(), userSecond.getId()), accountSecondDB).isEqual();
+        assertThatModels(new ExpectedAccountDB(0f, accountSecondUser.getAccountNumber(),
+                                               userSecond.getId()), accountSecondDB).isEqual();
 
         TransferModelRequest transferModelRequest = TransferModelRequest.builder()
-                .senderAccountId(idFirstAccount)
-                .receiverAccountId(idSecondAccount)
-                .amount(transferAmount)
-                .build();
+                                                                        .senderAccountId(idFirstAccount)
+                                                                        .receiverAccountId(idSecondAccount)
+                                                                        .amount(transferAmount)
+                                                                        .build();
 
         TransferModelResponse transferAmountResponse = transferAmountToAccount(userFirst, transferModelRequest);
         assertTransferToAccount(transferModelRequest, transferAmountResponse);
 
         accountFirstUser = getAllAccounts(userFirst).getFirst();
         assertIsEqualTo(accountFirstUser.getBalance(), CHECK_FIELD.formatted(BALANCE), 0f);
-        assertAccount(accountFirstUser, new ExpectedAccount(accountFirstUser.getId(), accountFirstUser.getAccountNumber()));
+        assertAccount(accountFirstUser, new ExpectedAccount(accountFirstUser.getId(),
+                                                            accountFirstUser.getAccountNumber()));
 
         accountFirstDB = selectFromAccountsById(idFirstAccount);
         assertIsEqualTo(accountFirstDB.getBalance(), CHECK_FIELD.formatted(BALANCE), 0f);
 
         TransactionModel transactionOut = accountFirstUser.getTransactions().stream()
-                .filter(transactionModel -> transactionModel.getType() == TRANSFER_OUT).findFirst().orElseThrow();
+                                                          .filter(transactionModel ->
+                                                                      transactionModel.getType() == TRANSFER_OUT)
+                                                          .findFirst().orElseThrow();
         LocalDateTime expectedDate = LocalDateTime.now(ZoneOffset.UTC);
         assertTransactionAccount(transactionOut,
-                new ExpectedTransaction(transferAmount, TRANSFER_OUT, expectedDate, idSecondAccount));
+                                 new ExpectedTransaction(transferAmount, TRANSFER_OUT, expectedDate, idSecondAccount));
 
         List<TransactionModel> transactionModels = getAllTransactions(userFirst, idFirstAccount);
         transactionOut = transactionModels.stream()
-                .filter(transactionModel -> transactionModel.getType() == TRANSFER_OUT).findFirst().orElseThrow();
+                                          .filter(transactionModel ->
+                                                      transactionModel.getType() == TRANSFER_OUT)
+                                          .findFirst().orElseThrow();
         assertTransactionAccount(transactionOut,
-                new ExpectedTransaction(transferAmount, TRANSFER_OUT, expectedDate, idSecondAccount));
+                                 new ExpectedTransaction(transferAmount, TRANSFER_OUT, expectedDate, idSecondAccount));
 
         List<TransactionsDao> transactionsDaoList = selectFromTransactionsByAccountId(idFirstAccount);
         assertHasSize(CHECK_COUNT.formatted(TRANSACTIONS), transactionsDaoList, 3);
-        TransactionsDao transactionFirstUserDB = transactionsDaoList.stream()
-                .filter(transactionsDao -> transactionsDao.getType().equals(TRANSFER_OUT.name()))
-                .findFirst().orElseThrow();
-        assertThatModels(new ExpectedTransactionDB(transferAmount, TRANSFER_OUT.name(), idFirstAccount, idSecondAccount), transactionFirstUserDB).isEqual();
+        TransactionsDao transactionFirstUserDB =
+            transactionsDaoList.stream()
+                               .filter(transactionsDao ->
+                                           transactionsDao.getType()
+                                                          .equals(TRANSFER_OUT.name()))
+                               .findFirst().orElseThrow();
+        assertThatModels(new ExpectedTransactionDB(transferAmount, TRANSFER_OUT.name(),
+                                                   idFirstAccount, idSecondAccount), transactionFirstUserDB).isEqual();
 
         accountSecondUser = getAllAccounts(userSecond).getFirst();
         assertIsEqualTo(accountSecondUser.getBalance(), CHECK_FIELD.formatted(BALANCE), transferAmount);
-        assertAccount(accountSecondUser, new ExpectedAccount(accountSecondUser.getId(), accountSecondUser.getAccountNumber()));
+        assertAccount(accountSecondUser, new ExpectedAccount(accountSecondUser.getId(),
+                                                             accountSecondUser.getAccountNumber()));
 
         accountSecondDB = selectFromAccountsById(idSecondAccount);
         assertIsEqualTo(accountSecondDB.getBalance(), CHECK_FIELD.formatted(BALANCE), transferAmount);
 
         TransactionModel transactionIn = accountSecondUser.getTransactions().stream()
-                .filter(transactionModel -> transactionModel.getType() == TRANSFER_IN).findFirst().orElseThrow();
+                                                          .filter(transactionModel ->
+                                                                      transactionModel.getType() == TRANSFER_IN)
+                                                          .findFirst().orElseThrow();
         expectedDate = LocalDateTime.now(ZoneOffset.UTC);
         assertTransactionAccount(transactionIn,
-                new ExpectedTransaction(transferAmount, TRANSFER_IN, expectedDate, idFirstAccount));
+                                 new ExpectedTransaction(transferAmount, TRANSFER_IN, expectedDate, idFirstAccount));
 
         transactionModels = getAllTransactions(userSecond, idSecondAccount);
         transactionIn = transactionModels.stream()
-                .filter(transactionModel -> transactionModel.getType() == TRANSFER_IN).findFirst().orElseThrow();
+                                         .filter(transactionModel ->
+                                                     transactionModel.getType() == TRANSFER_IN)
+                                         .findFirst().orElseThrow();
         assertTransactionAccount(transactionIn,
-                new ExpectedTransaction(transferAmount, TRANSFER_IN, expectedDate, idFirstAccount));
+                                 new ExpectedTransaction(transferAmount, TRANSFER_IN, expectedDate, idFirstAccount));
 
         transactionsDaoList = selectFromTransactionsByAccountId(idSecondAccount);
         assertHasSize(CHECK_COUNT.formatted(TRANSACTIONS), transactionsDaoList, 1);
-        TransactionsDao transactionSecondUserDB = transactionsDaoList.stream()
-                .filter(transactionsDao -> transactionsDao.getType().equals(TRANSFER_IN.name()))
-                .findFirst().orElseThrow();
-        assertThatModels(new ExpectedTransactionDB(transferAmount, TRANSFER_IN.name(), idSecondAccount, idFirstAccount), transactionSecondUserDB).isEqual();
+        TransactionsDao transactionSecondUserDB =
+            transactionsDaoList.stream()
+                               .filter(transactionsDao ->
+                                           transactionsDao.getType().equals(TRANSFER_IN.name()))
+                               .findFirst().orElseThrow();
+        assertThatModels(new ExpectedTransactionDB(transferAmount, TRANSFER_IN.name(),
+                                                   idSecondAccount, idFirstAccount), transactionSecondUserDB).isEqual();
     }
 
     @Test
@@ -150,16 +183,18 @@ public class TransferAccountTest extends BaseTest {
         assertIsEqualTo(accountSecondDB.getBalance(), CHECK_FIELD.formatted(BALANCE), 0f);
 
         TransferModelRequest transferModelRequest = TransferModelRequest.builder()
-                .senderAccountId(idFirstAccount)
-                .receiverAccountId(idSecondAccount)
-                .amount(amount)
-                .build();
+                                                                        .senderAccountId(idFirstAccount)
+                                                                        .receiverAccountId(idSecondAccount)
+                                                                        .amount(amount)
+                                                                        .build();
 
         TransferModelResponse transferAmountResponse = transferAmountToAccount(user, transferModelRequest);
         assertTransferToAccount(transferModelRequest, transferAmountResponse);
 
         firstAccount = getAllAccounts(user).stream()
-                .filter(accountModel -> accountModel.getId() == idFirstAccount).findFirst().orElseThrow();
+                                           .filter(accountModel ->
+                                                       accountModel.getId() == idFirstAccount)
+                                           .findFirst().orElseThrow();
 
         assertIsEqualTo(firstAccount.getBalance(), CHECK_FIELD.formatted(BALANCE), 0f);
         assertAccount(firstAccount, new ExpectedAccount(firstAccount.getId(), firstAccount.getAccountNumber()));
@@ -168,22 +203,28 @@ public class TransferAccountTest extends BaseTest {
         assertIsEqualTo(accountFirstDB.getBalance(), CHECK_FIELD.formatted(BALANCE), 0f);
 
         TransactionModel transactionOut = firstAccount.getTransactions().stream()
-                .filter(transactionModel -> transactionModel.getType() == TRANSFER_OUT).findFirst().orElseThrow();
+                                                      .filter(transactionModel ->
+                                                                  transactionModel.getType() == TRANSFER_OUT)
+                                                      .findFirst().orElseThrow();
         LocalDateTime expectedDate = LocalDateTime.now(ZoneOffset.UTC);
         assertTransactionAccount(transactionOut,
-                new ExpectedTransaction(amount, TRANSFER_OUT, expectedDate, idSecondAccount));
+                                 new ExpectedTransaction(amount, TRANSFER_OUT, expectedDate, idSecondAccount));
 
         List<TransactionsDao> transactionsDaoList = selectFromTransactionsByAccountId(idFirstAccount);
         assertHasSize(CHECK_COUNT.formatted(TRANSACTIONS), transactionsDaoList, 2);
-        TransactionsDao transactionFirstUserDB = transactionsDaoList.stream()
-                .filter(transactionsDao -> transactionsDao.getType().equals(TRANSFER_OUT.name()))
-                .findFirst().orElseThrow();
-        assertThatModels(new ExpectedTransactionDB(amount, TRANSFER_OUT.name(), idFirstAccount, idSecondAccount), transactionFirstUserDB).isEqual();
+        TransactionsDao transactionFirstUserDB =
+            transactionsDaoList.stream()
+                               .filter(transactionsDao ->
+                                           transactionsDao.getType().equals(TRANSFER_OUT.name()))
+                               .findFirst().orElseThrow();
+        assertThatModels(new ExpectedTransactionDB(amount, TRANSFER_OUT.name(),
+                                                   idFirstAccount, idSecondAccount), transactionFirstUserDB).isEqual();
 
 
         secondAccount = getAllAccounts(user).stream()
-                .filter(accountModel -> accountModel.getId() == idSecondAccount).findFirst().orElseThrow();
-        ;
+                                            .filter(accountModel ->
+                                                        accountModel.getId() == idSecondAccount)
+                                            .findFirst().orElseThrow();
 
         assertIsEqualTo(secondAccount.getBalance(), CHECK_FIELD.formatted(BALANCE), amount);
         assertAccount(secondAccount, new ExpectedAccount(secondAccount.getId(), secondAccount.getAccountNumber()));
@@ -192,17 +233,23 @@ public class TransferAccountTest extends BaseTest {
         assertIsEqualTo(accountSecondDB.getBalance(), CHECK_FIELD.formatted(BALANCE), amount);
 
         TransactionModel transactionIn = secondAccount.getTransactions().stream()
-                .filter(transactionModel -> transactionModel.getType() == TRANSFER_IN).findFirst().orElseThrow();
+                                                      .filter(transactionModel ->
+                                                                  transactionModel.getType() == TRANSFER_IN)
+                                                      .findFirst().orElseThrow();
         expectedDate = LocalDateTime.now(ZoneOffset.UTC);
         assertTransactionAccount(transactionIn,
-                new ExpectedTransaction(amount, TRANSFER_IN, expectedDate, idFirstAccount));
+                                 new ExpectedTransaction(amount, TRANSFER_IN, expectedDate, idFirstAccount));
 
         transactionsDaoList = selectFromTransactionsByAccountId(idSecondAccount);
         assertHasSize(CHECK_COUNT.formatted(TRANSACTIONS), transactionsDaoList, 1);
-        TransactionsDao transactionSecondUserDB = transactionsDaoList.stream()
-                .filter(transactionsDao -> transactionsDao.getType().equals(TRANSFER_IN.name()))
-                .findFirst().orElseThrow();
-        assertThatModels(new ExpectedTransactionDB(amount, TRANSFER_IN.name(), idSecondAccount, idFirstAccount), transactionSecondUserDB).isEqual();
+        TransactionsDao transactionSecondUserDB =
+            transactionsDaoList.stream()
+                               .filter(transactionsDao ->
+                                           transactionsDao.getType()
+                                                          .equals(TRANSFER_IN.name()))
+                               .findFirst().orElseThrow();
+        assertThatModels(new ExpectedTransactionDB(amount, TRANSFER_IN.name(), idSecondAccount,
+                                                   idFirstAccount), transactionSecondUserDB).isEqual();
     }
 
     @MethodSource("api.testData.TransferTestData#methodSourceForNegativeTransferAmount")
@@ -217,23 +264,27 @@ public class TransferAccountTest extends BaseTest {
         long idSecondAccount = secondAccount.getId();
 
         TransferModelRequest transferModelRequest = TransferModelRequest.builder()
-                .senderAccountId(idFirstAccount)
-                .receiverAccountId(idSecondAccount)
-                .amount(amount)
-                .build();
+                                                                        .senderAccountId(idFirstAccount)
+                                                                        .receiverAccountId(idSecondAccount)
+                                                                        .amount(amount)
+                                                                        .build();
 
         new CrudRequesterAsResponse(TRANSFER, userSpec(user), badRequestSpec(error))
-                .post(transferModelRequest);
+            .post(transferModelRequest);
 
         firstAccount = getAllAccounts(user).stream()
-                .filter(accountModel -> accountModel.getId() == idFirstAccount).findFirst().orElseThrow();
+                                           .filter(accountModel ->
+                                                       accountModel.getId() == idFirstAccount)
+                                           .findFirst().orElseThrow();
         assertIsEqualTo(firstAccount.getBalance(), CHECK_FIELD.formatted(BALANCE), 0f);
 
         AccountsDao accountFirstDB = selectFromAccountsById(idFirstAccount);
         assertIsEqualTo(accountFirstDB.getBalance(), CHECK_FIELD.formatted(BALANCE), 0f);
 
         secondAccount = getAllAccounts(user).stream()
-                .filter(accountModel -> accountModel.getId() == idSecondAccount).findFirst().orElseThrow();
+                                            .filter(accountModel ->
+                                                        accountModel.getId() == idSecondAccount)
+                                            .findFirst().orElseThrow();
         assertIsEqualTo(secondAccount.getBalance(), CHECK_FIELD.formatted(BALANCE), 0f);
 
         AccountsDao accountSecondDB = selectFromAccountsById(idSecondAccount);
@@ -261,24 +312,28 @@ public class TransferAccountTest extends BaseTest {
         assertIsEqualTo(accountSecondDB.getBalance(), CHECK_FIELD.formatted(BALANCE), 0f);
 
         TransferModelRequest transferModelRequest = TransferModelRequest.builder()
-                .senderAccountId(idFirstAccount)
-                .receiverAccountId(idSecondAccount)
-                .amount(amount + 0.01f)
-                .build();
+                                                                        .senderAccountId(idFirstAccount)
+                                                                        .receiverAccountId(idSecondAccount)
+                                                                        .amount(amount + 0.01f)
+                                                                        .build();
 
         new CrudRequesterAsResponse(TRANSFER, userSpec(user), badRequestSpec(INVALID_TRANSFER.getMessage()))
-                .post(transferModelRequest);
+            .post(transferModelRequest);
 
 
         firstAccount = getAllAccounts(user).stream()
-                .filter(accountModel -> accountModel.getId() == idFirstAccount).findFirst().orElseThrow();
+                                           .filter(accountModel ->
+                                                       accountModel.getId() == idFirstAccount)
+                                           .findFirst().orElseThrow();
         assertIsEqualTo(firstAccount.getBalance(), CHECK_FIELD.formatted(BALANCE), amount);
 
         accountFirstDB = selectFromAccountsById(idFirstAccount);
         assertIsEqualTo(accountFirstDB.getBalance(), CHECK_FIELD.formatted(BALANCE), amount);
 
         secondAccount = getAllAccounts(user).stream()
-                .filter(accountModel -> accountModel.getId() == idSecondAccount).findFirst().orElseThrow();
+                                            .filter(accountModel ->
+                                                        accountModel.getId() == idSecondAccount)
+                                            .findFirst().orElseThrow();
         assertIsEqualTo(secondAccount.getBalance(), CHECK_FIELD.formatted(BALANCE), 0f);
 
         accountSecondDB = selectFromAccountsById(idSecondAccount);
@@ -304,16 +359,18 @@ public class TransferAccountTest extends BaseTest {
         assertIsNull(CHECK_RECORD_NOT_EXIST.formatted(ACCOUNTS), accountNotExistDB);
 
         TransferModelRequest transferModelRequest = TransferModelRequest.builder()
-                .senderAccountId(idFirstAccount)
-                .receiverAccountId(notExistAccountId)
-                .amount(amount)
-                .build();
+                                                                        .senderAccountId(idFirstAccount)
+                                                                        .receiverAccountId(notExistAccountId)
+                                                                        .amount(amount)
+                                                                        .build();
 
         new CrudRequesterAsResponse(TRANSFER, userSpec(user), badRequestSpec(INVALID_TRANSFER.getMessage()))
-                .post(transferModelRequest);
+            .post(transferModelRequest);
 
         firstAccount = getAllAccounts(user).stream()
-                .filter(accountModel -> accountModel.getId() == idFirstAccount).findFirst().orElseThrow();
+                                           .filter(accountModel ->
+                                                       accountModel.getId() == idFirstAccount)
+                                           .findFirst().orElseThrow();
         assertIsEqualTo(firstAccount.getBalance(), CHECK_FIELD.formatted(BALANCE), amount);
 
         accountFirstDB = selectFromAccountsById(idFirstAccount);

@@ -4,7 +4,6 @@ import api.dto.account.AccountModel;
 import api.dto.account.TransactionModel;
 import api.dto.account.expected.ExpectedAccount;
 import api.dto.account.expected.ExpectedTransaction;
-import api.dto.admin.CreateUserRequest;
 import api.dto.admin.CreateUserResponse;
 import common.annotations.UserSession;
 import common.storage.UserContext;
@@ -17,7 +16,9 @@ import java.util.List;
 
 import static api.assertions.AccountAssert.assertAccount;
 import static api.assertions.AccountAssert.assertTransactionAccount;
-import static api.assertions.ConstantsAsserts.*;
+import static api.assertions.ConstantsAsserts.ACCOUNTS;
+import static api.assertions.ConstantsAsserts.CHECK_FIELD;
+import static api.assertions.ConstantsAsserts.TRANSACTIONS;
 import static api.dto.account.TypeTransaction.DEPOSIT;
 import static api.steps.api.AccountsSteps.createAccount;
 import static api.steps.api.AccountsSteps.depositAccount;
@@ -47,12 +48,13 @@ public class AccountsTest extends BaseTest {
         accounts = getAllAccounts(user);
         account = accounts.getFirst();
         assertAccount(account,
-                new ExpectedAccount(account.getId(), account.getAccountNumber()));
+                      new ExpectedAccount(account.getId(), account.getAccountNumber()));
         assertHasSize(CHECK_FIELD.formatted(TRANSACTIONS), accounts.getFirst().getTransactions(), 1);
 
-        TransactionModel transaction= accounts.getFirst().getTransactions().getFirst();
+        TransactionModel transaction = accounts.getFirst().getTransactions().getFirst();
         assertTransactionAccount(transaction,
-                new ExpectedTransaction(deposit, DEPOSIT, LocalDateTime.now(ZoneOffset.UTC), idAccount));
+                                 new ExpectedTransaction(deposit, DEPOSIT,
+                                                         LocalDateTime.now(ZoneOffset.UTC), idAccount));
 
         createAccount(user);
         accounts = getAllAccounts(user);

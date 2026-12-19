@@ -4,9 +4,9 @@ import com.codeborne.selenide.SelenideElement;
 import lombok.Getter;
 
 @Getter
-public class UserBadge extends BaseElement{
-    private String username;
-    private String role;
+public class UserBadge extends BaseElement {
+    private final String username;
+    private final String role;
 
     public UserBadge(SelenideElement element) {
         super(element);

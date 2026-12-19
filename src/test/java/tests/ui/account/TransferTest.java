@@ -3,12 +3,10 @@ package tests.ui.account;
 import api.dto.account.AccountModel;
 import api.dto.account.TransferModelRequest;
 import api.dto.admin.CreateUserResponse;
-import com.codeborne.selenide.Selenide;
 import common.annotations.UserSession;
 import common.storage.UserContext;
 import org.junit.jupiter.api.Test;
 import tests.ui.BaseUITest;
-import ui.elements.TransactionElement;
 import ui.pages.DepositPage;
 import ui.pages.TransferPage;
 import ui.pages.UserDashboard;
@@ -19,12 +17,16 @@ import java.util.Objects;
 import static api.assertions.ConstantsAsserts.BALANCE;
 import static api.assertions.ConstantsAsserts.CHECK_FIELD;
 import static api.dto.account.TypeTransaction.TRANSFER_IN;
-import static api.steps.api.AccountsSteps.*;
+import static api.steps.api.AccountsSteps.createAccount;
+import static api.steps.api.AccountsSteps.depositAccount;
+import static api.steps.api.AccountsSteps.transferAmountToAccount;
 import static api.steps.api.CustomerSteps.getAllAccounts;
 import static api.steps.api.CustomerSteps.updateProfile;
 import static common.CommonAssert.assertIsEqualTo;
 import static java.lang.Float.parseFloat;
-import static ui.pages.AlertMessage.*;
+import static ui.pages.AlertMessage.REPEAT_TRANSFER_SUCCESSFULLY;
+import static ui.pages.AlertMessage.TRANSFER_ERROR;
+import static ui.pages.AlertMessage.TRANSFER_SUCCESSFULLY;
 
 public class TransferTest extends BaseUITest {
 
@@ -44,20 +46,25 @@ public class TransferTest extends BaseUITest {
         String accountNumberSecond = accountSecond.getAccountNumber();
 
         new UserDashboard().open()
-                .goToTransferMoney()
-                .transferAmount(accountNumberFirst, newName, accountNumberSecond, deposit)
-                .checkAlertMessageAndAccept(TRANSFER_SUCCESSFULLY.getMessage().formatted(deposit, accountNumberSecond))
-                .getPage(DepositPage.class).open()
-                .verifyBalanceOnAccount(accountNumberFirst, "0")
-                .verifyBalanceOnAccount(accountNumberSecond, deposit);
+                           .goToTransferMoney()
+                           .transferAmount(accountNumberFirst, newName, accountNumberSecond, deposit)
+                           .checkAlertMessageAndAccept(TRANSFER_SUCCESSFULLY.getMessage()
+                                                                            .formatted(deposit, accountNumberSecond))
+                           .getPage(DepositPage.class).open()
+                           .verifyBalanceOnAccount(accountNumberFirst, "0")
+                           .verifyBalanceOnAccount(accountNumberSecond, deposit);
 
         List<AccountModel> accounts = getAllAccounts(user);
         accountFirst = accounts.stream()
-                .filter(accountModel -> Objects.equals(accountModel.getAccountNumber(), accountNumberFirst)).findFirst().orElseThrow();
+                               .filter(accountModel ->
+                                           Objects.equals(accountModel.getAccountNumber(), accountNumberFirst))
+                               .findFirst().orElseThrow();
         assertIsEqualTo(accountFirst.getBalance(), CHECK_FIELD.formatted(BALANCE), 0f);
 
         accountSecond = accounts.stream()
-                .filter(accountModel -> Objects.equals(accountModel.getAccountNumber(), accountNumberSecond)).findFirst().orElseThrow();
+                                .filter(accountModel ->
+                                            Objects.equals(accountModel.getAccountNumber(), accountNumberSecond))
+                                .findFirst().orElseThrow();
         assertIsEqualTo(accountSecond.getBalance(), CHECK_FIELD.formatted(BALANCE), parseFloat(deposit));
     }
 
@@ -80,23 +87,27 @@ public class TransferTest extends BaseUITest {
         String accountNumberSecond = accountSecond.getAccountNumber();
 
         new UserDashboard()
-                .open()
-                .goToTransferMoney()
-                .transferAmount(accountNumberFirst, newNameSecond, accountNumberSecond, deposit)
-                .checkAlertMessageAndAccept(TRANSFER_SUCCESSFULLY.getMessage().formatted(deposit, accountNumberSecond))
-                .getPage(DepositPage.class).open()
-                .verifyBalanceOnAccount(accountNumberFirst, "0")
-                .auth(userSecond, DepositPage.class).open()
-                .verifyBalanceOnAccount(accountNumberSecond, deposit);
+            .open()
+            .goToTransferMoney()
+            .transferAmount(accountNumberFirst, newNameSecond, accountNumberSecond, deposit)
+            .checkAlertMessageAndAccept(TRANSFER_SUCCESSFULLY.getMessage().formatted(deposit, accountNumberSecond))
+            .getPage(DepositPage.class).open()
+            .verifyBalanceOnAccount(accountNumberFirst, "0")
+            .auth(userSecond, DepositPage.class).open()
+            .verifyBalanceOnAccount(accountNumberSecond, deposit);
 
         List<AccountModel> accounts = getAllAccounts(userFirst);
         accountFirst = accounts.stream()
-                .filter(accountModel -> Objects.equals(accountModel.getAccountNumber(), accountNumberFirst)).findFirst().orElseThrow();
+                               .filter(accountModel ->
+                                           Objects.equals(accountModel.getAccountNumber(), accountNumberFirst))
+                               .findFirst().orElseThrow();
         assertIsEqualTo(accountFirst.getBalance(), CHECK_FIELD.formatted(BALANCE), 0f);
 
         accounts = getAllAccounts(userSecond);
         accountSecond = accounts.stream()
-                .filter(accountModel -> Objects.equals(accountModel.getAccountNumber(), accountNumberSecond)).findFirst().orElseThrow();
+                                .filter(accountModel ->
+                                            Objects.equals(accountModel.getAccountNumber(), accountNumberSecond))
+                                .findFirst().orElseThrow();
         assertIsEqualTo(accountSecond.getBalance(), CHECK_FIELD.formatted(BALANCE), parseFloat(deposit));
     }
 
@@ -116,20 +127,25 @@ public class TransferTest extends BaseUITest {
         String accountNumberSecond = accountSecond.getAccountNumber();
 
         new UserDashboard().open()
-                .goToTransferMoney()
-                .transferAmount(accountNumberFirst, newName, accountNumberSecond, deposit + ",1")
-                .checkAlertMessageAndAccept(TRANSFER_ERROR.getMessage().formatted(deposit, accountNumberSecond))
-                .getPage(DepositPage.class).open()
-                .verifyBalanceOnAccount(accountNumberFirst, deposit)
-                .verifyBalanceOnAccount(accountNumberSecond, "0");
+                           .goToTransferMoney()
+                           .transferAmount(accountNumberFirst, newName, accountNumberSecond, deposit + ",1")
+                           .checkAlertMessageAndAccept(TRANSFER_ERROR.getMessage()
+                                                                     .formatted(deposit, accountNumberSecond))
+                           .getPage(DepositPage.class).open()
+                           .verifyBalanceOnAccount(accountNumberFirst, deposit)
+                           .verifyBalanceOnAccount(accountNumberSecond, "0");
 
         List<AccountModel> accounts = getAllAccounts(user);
         accountFirst = accounts.stream()
-                .filter(accountModel -> Objects.equals(accountModel.getAccountNumber(), accountNumberFirst)).findFirst().orElseThrow();
+                               .filter(accountModel ->
+                                           Objects.equals(accountModel.getAccountNumber(), accountNumberFirst))
+                               .findFirst().orElseThrow();
         assertIsEqualTo(accountFirst.getBalance(), CHECK_FIELD.formatted(BALANCE), parseFloat(deposit));
 
         accountSecond = accounts.stream()
-                .filter(accountModel -> Objects.equals(accountModel.getAccountNumber(), accountNumberSecond)).findFirst().orElseThrow();
+                                .filter(accountModel ->
+                                            Objects.equals(accountModel.getAccountNumber(), accountNumberSecond))
+                                .findFirst().orElseThrow();
         assertIsEqualTo(accountSecond.getBalance(), CHECK_FIELD.formatted(BALANCE), 0f);
     }
 
@@ -151,30 +167,39 @@ public class TransferTest extends BaseUITest {
         String accountNumberSecond = accountSecond.getAccountNumber();
 
         TransferModelRequest transferModelRequest = TransferModelRequest.builder()
-                .senderAccountId(idFirstAccount)
-                .receiverAccountId(idSecondAccount)
-                .amount(parseFloat(deposit))
-                .build();
+                                                                        .senderAccountId(idFirstAccount)
+                                                                        .receiverAccountId(idSecondAccount)
+                                                                        .amount(parseFloat(deposit))
+                                                                        .build();
 
         transferAmountToAccount(user, transferModelRequest);
 
         new TransferPage().open()
-                .clickTransferAgain()
-                .getAllTransaction().stream().filter(transactionElement -> transactionElement.getTransactionType().equals(TRANSFER_IN.toString())).findFirst().orElseThrow()
-                .clickRepeatBtn()
-                .repeatTransfer(accountNumberFirst)
-                .checkAlertMessageAndAccept(REPEAT_TRANSFER_SUCCESSFULLY.getMessage().formatted(deposit, idFirstAccount, idSecondAccount))
-                .getPage(DepositPage.class).open()
-                .verifyBalanceOnAccount(accountNumberFirst, "0")
-                .verifyBalanceOnAccount(accountNumberSecond, String.valueOf(parseFloat(deposit) * 2));
+                          .clickTransferAgain()
+                          .getAllTransaction().stream().filter(transactionElement ->
+                                                                   transactionElement.getTransactionType()
+                                                                                     .equals(TRANSFER_IN.toString()))
+                          .findFirst().orElseThrow()
+                          .clickRepeatBtn()
+                          .repeatTransfer(accountNumberFirst)
+                          .checkAlertMessageAndAccept(REPEAT_TRANSFER_SUCCESSFULLY.getMessage()
+                                                                                  .formatted(deposit, idFirstAccount,
+                                                                                             idSecondAccount))
+                          .getPage(DepositPage.class).open()
+                          .verifyBalanceOnAccount(accountNumberFirst, "0")
+                          .verifyBalanceOnAccount(accountNumberSecond, String.valueOf(parseFloat(deposit) * 2));
 
         List<AccountModel> accounts = getAllAccounts(user);
         accountFirst = accounts.stream()
-                .filter(accountModel -> Objects.equals(accountModel.getAccountNumber(), accountNumberFirst)).findFirst().orElseThrow();
+                               .filter(accountModel ->
+                                           Objects.equals(accountModel.getAccountNumber(), accountNumberFirst))
+                               .findFirst().orElseThrow();
         assertIsEqualTo(accountFirst.getBalance(), CHECK_FIELD.formatted(BALANCE), 0f);
 
         accountSecond = accounts.stream()
-                .filter(accountModel -> Objects.equals(accountModel.getAccountNumber(), accountNumberSecond)).findFirst().orElseThrow();
+                                .filter(accountModel ->
+                                            Objects.equals(accountModel.getAccountNumber(), accountNumberSecond))
+                                .findFirst().orElseThrow();
         assertIsEqualTo(accountSecond.getBalance(), CHECK_FIELD.formatted(BALANCE), parseFloat(deposit) * 2);
     }
 }

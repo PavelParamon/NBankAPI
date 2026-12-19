@@ -1,7 +1,6 @@
 package ui.pages;
 
 import api.configs.Config;
-import api.dto.admin.CreateUserRequest;
 import api.dto.admin.CreateUserResponse;
 import com.codeborne.selenide.ElementsCollection;
 import com.codeborne.selenide.Selectors;
@@ -14,7 +13,9 @@ import ui.elements.BaseElement;
 import java.util.List;
 import java.util.function.Function;
 
-import static com.codeborne.selenide.Selenide.*;
+import static com.codeborne.selenide.Selenide.$;
+import static com.codeborne.selenide.Selenide.executeJavaScript;
+import static com.codeborne.selenide.Selenide.switchTo;
 import static common.CommonAssert.assertIsContains;
 
 public abstract class BasePage<T extends BasePage> {
@@ -24,6 +25,22 @@ public abstract class BasePage<T extends BasePage> {
     protected final SelenideElement userInput = $(Selectors.byPlaceholder("Username"));
     protected final SelenideElement passwordInput = $(Selectors.byPlaceholder("Password"));
     protected final SelenideElement profileHeader = $(Selectors.byClassName("user-info"));
+
+    public static void auth(CreateUserResponse createUserRequest) {
+        Selenide.open("/");
+        executeJavaScript(SET_AUTH_TOKEN_JS, UserContext.getToken(createUserRequest));
+    }
+
+    public static void authAsAdmin() {
+        Selenide.open("/");
+        executeJavaScript(SET_AUTH_TOKEN_JS, Config.getProperty("admin.token"));
+    }
+
+    public static void clearLocalStorage() {
+        Selenide.open("/");
+        executeJavaScript(LOCAL_STORAGE_CLEAR_JS);
+        executeJavaScript(SESSION_STORAGE_CLEAR_JS);
+    }
 
     protected abstract String url();
 
@@ -54,28 +71,13 @@ public abstract class BasePage<T extends BasePage> {
         return getPage(pageClass);
     }
 
-    public static void auth(CreateUserResponse createUserRequest) {
-        Selenide.open("/");
-        executeJavaScript(SET_AUTH_TOKEN_JS, UserContext.getToken(createUserRequest));
-    }
-
-    public static void authAsAdmin() {
-        Selenide.open("/");
-        executeJavaScript(SET_AUTH_TOKEN_JS, Config.getProperty("admin.token"));
-    }
-
-    public <T extends BaseElement> List<T> generatePageElement(ElementsCollection elementsCollection, Function<SelenideElement, T> constructor) {
+    public <T extends BaseElement> List<T> generatePageElement(ElementsCollection elementsCollection,
+                                                               Function<SelenideElement, T> constructor) {
         return elementsCollection.stream().map(constructor).toList();
     }
 
     public ProfilePage openEditProfile() {
         profileHeader.click();
         return new ProfilePage();
-    }
-
-    public static void clearLocalStorage() {
-        Selenide.open("/");
-        executeJavaScript(LOCAL_STORAGE_CLEAR_JS);
-        executeJavaScript(SESSION_STORAGE_CLEAR_JS);
     }
 }

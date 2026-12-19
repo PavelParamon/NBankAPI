@@ -15,8 +15,8 @@ import static common.CommonAssert.assertIsEqualTo;
 public abstract class AccountPrepareSteps {
 
     public static UserAccountContext prepareAccountForFraudTransfer(
-            CreateUserResponse user,
-            float depositAmount) {
+        CreateUserResponse user,
+        float depositAmount) {
         AccountModel account = createAccount(user);
         DepositForFraudResponse deposit = depositAccountForFraud(user, account, depositAmount);
         assertIsEqualTo(deposit.getBalance(), CHECK_FIELD.formatted(BALANCE), depositAmount);
@@ -26,7 +26,7 @@ public abstract class AccountPrepareSteps {
     }
 
     public static UserAccountContext prepareAccountForFraudTransfer(
-            CreateUserResponse user) {
+        CreateUserResponse user) {
         AccountModel account = createAccount(user);
         assertBalanceAccountDB(account, 0f);
 

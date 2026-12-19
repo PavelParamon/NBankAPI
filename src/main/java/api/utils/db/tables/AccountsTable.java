@@ -3,7 +3,6 @@ package api.utils.db.tables;
 import org.jooq.Field;
 import org.jooq.Table;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 import static org.jooq.impl.DSL.field;

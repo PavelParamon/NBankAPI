@@ -19,7 +19,7 @@ public class BaseTest {
     }
 
     @AfterEach
-    public void AfterTest() {
+    public void afterTest() {
         softly.assertAll();
     }
 }
