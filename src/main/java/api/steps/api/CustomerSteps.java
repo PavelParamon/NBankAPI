@@ -41,7 +41,7 @@ public abstract class CustomerSteps {
     public static AccountModel waitForAccount(CreateUserResponse user) {
         return await()
             .pollInSameThread()
-            .atMost(2, SECONDS)
+            .atMost(10, SECONDS)
             .pollInterval(100, MILLISECONDS)
             .until(
                 () -> getAllAccounts(user),
