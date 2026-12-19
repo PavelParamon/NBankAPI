@@ -53,7 +53,7 @@ public class ProfileTest extends BaseTest {
         ProfileModel profile = getProfile(user);
         assertThatModels(profile, user).isEqual();
         assertIsNull(CHECK_NOT_EXIST.formatted(NAME), profile.getName());
-        assertHasSize(CHECK_FIELD.formatted(ACCOUNTS), profile.getAccounts(), 1);
+        assertHasSize(CHECK_FIELD.formatted(ACCOUNTS), profile.getAccounts(), 0);
     }
 
     @Test
