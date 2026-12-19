@@ -16,7 +16,9 @@ import tests.api.BaseTest;
 
 import java.util.List;
 
-import static api.assertions.ConstantsAsserts.*;
+import static api.assertions.ConstantsAsserts.CHECK_COUNT;
+import static api.assertions.ConstantsAsserts.CHECK_RECORD_EXIST;
+import static api.assertions.ConstantsAsserts.CHECK_RECORD_NOT_EXIST;
 import static api.assertions.ModelsAssert.assertThatModels;
 import static api.assertions.UserAssert.assertCountUserByName;
 import static api.requests.endpoints.Endpoints.CREATE_USER;
@@ -24,10 +26,14 @@ import static api.specs.RequestSpecs.adminSpec;
 import static api.specs.ResponseSpecs.badRequestSpec;
 import static api.steps.api.AdminSteps.createUser;
 import static api.steps.api.AdminSteps.deleteUsersById;
-import static api.steps.db.CustomersSteps.*;
+import static api.steps.db.CustomersSteps.selectAllFromCustomersByUsername;
+import static api.steps.db.CustomersSteps.selectFromCustomersById;
+import static api.steps.db.CustomersSteps.selectFromCustomersByUsername;
 import static api.utils.constants.ErrorConstants.USER_ALREADY_EXIST;
 import static api.utils.db.tables.CustomersTable.CUSTOMERS;
-import static common.CommonAssert.*;
+import static common.CommonAssert.assertHasSize;
+import static common.CommonAssert.assertIsNotNull;
+import static common.CommonAssert.assertIsNull;
 import static common.storage.UserContext.clearToken;
 
 public class CreateUserTest extends BaseTest {
@@ -37,8 +43,8 @@ public class CreateUserTest extends BaseTest {
     @AfterEach
     void afterEach(TestInfo testInfo) {
         String methodName = testInfo.getTestMethod()
-                .orElseThrow()
-                .getName();
+                                    .orElseThrow()
+                                    .getName();
 
         if (methodName.equals("createUserTest")) {
             deleteUsersById(createUserResponse.getId());
@@ -59,15 +65,16 @@ public class CreateUserTest extends BaseTest {
 
     @ParameterizedTest
     @MethodSource("api.testData.CreateUserTestData#methodSourceForNegativeCreateUser")
-    public void negativeCreateUserTest(String userName, String password, String role, String keyError, String[] errorMessage) {
+    public void negativeCreateUserTest(String userName, String password,
+                                       String role, String keyError, String[] errorMessage) {
         CreateUserRequest user = CreateUserRequest.builder()
-                .username(userName)
-                .password(password)
-                .role(role)
-                .build();
+                                                  .username(userName)
+                                                  .password(password)
+                                                  .role(role)
+                                                  .build();
 
         new CrudRequesterAsResponse(CREATE_USER, adminSpec(), badRequestSpec(keyError, errorMessage))
-                .post(user);
+            .post(user);
 
         assertCountUserByName(user.getUsername(), 0L);
 
@@ -79,8 +86,9 @@ public class CreateUserTest extends BaseTest {
     @UserSession
     public void createDuplicateUserTest() {
         CreateUserResponse user = UserContext.getUser(1);
-        new CrudRequesterAsResponse(CREATE_USER, adminSpec(), badRequestSpec(USER_ALREADY_EXIST.getMessage().formatted(user.getUsername())))
-                .post(user);
+        new CrudRequesterAsResponse(CREATE_USER, adminSpec(),
+                                    badRequestSpec(USER_ALREADY_EXIST.getMessage().formatted(user.getUsername())))
+            .post(user);
 
         assertCountUserByName(user.getUsername(), 1L);
 

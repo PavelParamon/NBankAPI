@@ -27,7 +27,7 @@ public class BaseUITest extends BaseTest {
         Configuration.timeout = 10000;
 
         Configuration.browserCapabilities.setCapability("selenoid:options", Map.of(
-                "enableVNC", true, "enableLog", true,"sessionTimeout", "20m"
+            "enableVNC", true, "enableLog", true, "sessionTimeout", "20m"
         ));
     }
 }

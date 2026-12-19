@@ -11,7 +11,10 @@ import ui.pages.AlertMessage;
 
 import java.util.Objects;
 
-import static api.assertions.ConstantsAsserts.*;
+import static api.assertions.ConstantsAsserts.CHECK_FIELD;
+import static api.assertions.ConstantsAsserts.CHECK_NOT_EXIST;
+import static api.assertions.ConstantsAsserts.USER;
+import static api.assertions.ConstantsAsserts.USERNAME;
 import static api.assertions.ModelsAssert.assertThatModels;
 import static api.steps.api.AdminSteps.getAllUsers;
 import static common.CommonAssert.assertIsEqualTo;
@@ -24,14 +27,16 @@ public class CreateUserTest extends BaseUITest {
     public void adminCanCreateUserTest() {
         CreateUserRequest newUser = RandomModelGenerator.generate(CreateUserRequest.class);
         new AdminPanel()
-                .open()
-                .createNewUser(newUser)
-                .checkAlertMessageAndAccept(AlertMessage.USER_CREATED_SUCCESSFULLY.getMessage())
-                .checkUserIsDisplayed(newUser.getUsername());
+            .open()
+            .createNewUser(newUser)
+            .checkAlertMessageAndAccept(AlertMessage.USER_CREATED_SUCCESSFULLY.getMessage())
+            .checkUserIsDisplayed(newUser.getUsername());
 
         ProfileModel profileFirstUser = getAllUsers().stream()
-                .filter(profileModel -> Objects.equals(profileModel.getUsername(), newUser.getUsername()))
-                .findFirst().orElseThrow();
+                                                     .filter(profileModel ->
+                                                                 Objects.equals(profileModel.getUsername(),
+                                                                                newUser.getUsername()))
+                                                     .findFirst().orElseThrow();
         assertThatModels(profileFirstUser, newUser).isEqual();
     }
 
@@ -41,16 +46,19 @@ public class CreateUserTest extends BaseUITest {
         CreateUserRequest newUser = RandomModelGenerator.generate(CreateUserRequest.class);
         newUser.setUsername("a");
         assertIsEqualTo(new AdminPanel()
-                        .open()
-                        .createNewUser(newUser)
-                        .checkAlertMessageAndAccept(AlertMessage.USER_MUST_BE_BETWEEN_3_15_CHARACTERS.getMessage())
-                        .getAllUsers().stream().noneMatch(userBadge -> userBadge.getUsername().equals(newUser.getUsername())),
-                CHECK_FIELD.formatted(USERNAME),
-                true);
+                            .open()
+                            .createNewUser(newUser)
+                            .checkAlertMessageAndAccept(AlertMessage.USER_MUST_BE_BETWEEN_3_15_CHARACTERS.getMessage())
+                            .getAllUsers().stream().noneMatch(userBadge -> userBadge.getUsername()
+                                                                                    .equals(newUser.getUsername())),
+                        CHECK_FIELD.formatted(USERNAME),
+                        true);
 
         ProfileModel notExistUser = getAllUsers().stream()
-                .filter(profileModel -> Objects.equals(profileModel.getUsername(), newUser.getUsername()))
-                .findFirst().orElse(null);
+                                                 .filter(profileModel ->
+                                                             Objects.equals(profileModel.getUsername(),
+                                                                            newUser.getUsername()))
+                                                 .findFirst().orElse(null);
         assertIsNull(CHECK_NOT_EXIST.formatted(USER), notExistUser);
     }
 }

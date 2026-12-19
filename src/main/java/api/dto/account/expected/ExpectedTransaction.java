@@ -5,8 +5,9 @@ import api.dto.account.TypeTransaction;
 import java.time.LocalDateTime;
 
 public record ExpectedTransaction(
-        float amount,
-        TypeTransaction type,
-        LocalDateTime date,
-        long accountId
-) {}
+    float amount,
+    TypeTransaction type,
+    LocalDateTime date,
+    long accountId
+) {
+}

@@ -22,12 +22,14 @@ public class ProfileTest extends BaseUITest {
     public void userCanChangeNameTest() {
         String newName = "New Name";
         new UserDashboard()
-                .open()
-                .openEditProfile()
-                .editProfile(newName)
-                .checkAlertMessageAndAccept(NAME_UPDATE_SUCCESSFULLY.getMessage())
-                .getPage(UserDashboard.class).open()
-                .getWelcomeText().shouldBe(Condition.visible).shouldHave(Condition.text(WELCOME_TEXT.formatted(newName)));
+            .open()
+            .openEditProfile()
+            .editProfile(newName)
+            .checkAlertMessageAndAccept(NAME_UPDATE_SUCCESSFULLY.getMessage())
+            .getPage(UserDashboard.class).open()
+            .getWelcomeText()
+            .shouldBe(Condition.visible)
+            .shouldHave(Condition.text(WELCOME_TEXT.formatted(newName)));
 
         ProfileModel profile = getProfile(UserContext.getUser(1));
         assertIsEqualTo(profile.getName(), CHECK_FIELD.formatted(NAME), newName);
@@ -39,12 +41,12 @@ public class ProfileTest extends BaseUITest {
         String newName = "NewName";
 
         new UserDashboard()
-                .open()
-                .openEditProfile()
-                .editProfile(newName)
-                .checkAlertMessageAndAccept(NAME_UPDATE_ERROR.getMessage())
-                .getPage(UserDashboard.class).open()
-                .verifyWelcomeTextAsDefaultName();
+            .open()
+            .openEditProfile()
+            .editProfile(newName)
+            .checkAlertMessageAndAccept(NAME_UPDATE_ERROR.getMessage())
+            .getPage(UserDashboard.class).open()
+            .verifyWelcomeTextAsDefaultName();
 
         ProfileModel profile = getProfile(UserContext.getUser(1));
         assertIsEqualTo(profile.getName(), CHECK_FIELD.formatted(NAME), null);

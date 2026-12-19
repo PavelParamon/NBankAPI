@@ -21,7 +21,12 @@ import java.time.ZoneOffset;
 import java.util.List;
 
 import static api.assertions.AccountAssert.assertTransactionAccount;
-import static api.assertions.ConstantsAsserts.*;
+import static api.assertions.ConstantsAsserts.ACCOUNTS;
+import static api.assertions.ConstantsAsserts.CHECK_FIELD;
+import static api.assertions.ConstantsAsserts.CHECK_NOT_EXIST;
+import static api.assertions.ConstantsAsserts.MESSAGE;
+import static api.assertions.ConstantsAsserts.NAME;
+import static api.assertions.ConstantsAsserts.TRANSACTIONS;
 import static api.assertions.ModelsAssert.assertThatModels;
 import static api.dto.account.TypeTransaction.DEPOSIT;
 import static api.requests.endpoints.Endpoints.UPD_PROFILE;
@@ -33,7 +38,9 @@ import static api.steps.api.CustomerSteps.getProfile;
 import static api.steps.api.CustomerSteps.updateProfile;
 import static api.steps.db.CustomersSteps.selectFromCustomersById;
 import static api.utils.constants.ErrorConstants.PROFILE_UPD_SUCCESSFULLY;
-import static common.CommonAssert.*;
+import static common.CommonAssert.assertHasSize;
+import static common.CommonAssert.assertIsEqualTo;
+import static common.CommonAssert.assertIsNull;
 
 public class ProfileTest extends BaseTest {
 
@@ -80,7 +87,8 @@ public class ProfileTest extends BaseTest {
         TransactionModel transaction = transactionList.getFirst();
 
         assertTransactionAccount(transaction,
-                new ExpectedTransaction(deposit, DEPOSIT, LocalDateTime.now(ZoneOffset.UTC), idAccount));
+                                 new ExpectedTransaction(deposit, DEPOSIT,
+                                                         LocalDateTime.now(ZoneOffset.UTC), idAccount));
     }
 
     @Test
@@ -98,7 +106,9 @@ public class ProfileTest extends BaseTest {
 
         ProfileUpdateResponse profileUpdateResponse = updateProfile(user, newName);
         profile = getProfile(user);
-        assertIsEqualTo(profileUpdateResponse.getMessage(), CHECK_FIELD.formatted(MESSAGE), PROFILE_UPD_SUCCESSFULLY.getMessage());
+        assertIsEqualTo(profileUpdateResponse.getMessage(),
+                        CHECK_FIELD.formatted(MESSAGE),
+                        PROFILE_UPD_SUCCESSFULLY.getMessage());
         assertThatModels(profile, profileUpdateResponse.getCustomer()).isEqual();
         assertIsEqualTo(profile.getName(), CHECK_FIELD.formatted(NAME), newName);
 
@@ -113,10 +123,10 @@ public class ProfileTest extends BaseTest {
         CreateUserResponse user = UserContext.getUser(1);
 
         ProfileUpdateRequest profileUpdateRequest = ProfileUpdateRequest.builder()
-                .name(newName)
-                .build();
+                                                                        .name(newName)
+                                                                        .build();
         new CrudRequesterAsResponse(UPD_PROFILE, userSpec(user), badRequestSpec(error))
-                .update(profileUpdateRequest);
+            .update(profileUpdateRequest);
 
         ProfileModel profile = getProfile(user);
         assertIsNull(CHECK_NOT_EXIST.formatted(NAME), profile.getName());

@@ -31,14 +31,14 @@ public class AdminPanel extends BasePage<AdminPanel> {
 
     private ElementsCollection getUserElements() {
         return $(Selectors.byText("All Users"))
-                .parent()
-                .findAll("li");
+            .parent()
+            .findAll("li");
     }
 
     public AdminPanel checkUserIsDisplayed(String username) {
         getUserElements()
-                .findBy(Condition.text(username))
-                .shouldBe(Condition.visible);
+            .findBy(Condition.text(username))
+            .shouldBe(Condition.visible);
 
         return this;
     }

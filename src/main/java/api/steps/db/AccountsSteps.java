@@ -12,15 +12,15 @@ public abstract class AccountsSteps {
 
     public static AccountsDao selectFromAccountsById(long id) {
         return PG_DSL
-                .selectFrom(ACCOUNTS)
-                .where(AccountsTable.ID.eq(id))
-                .fetchOneInto(AccountsDao.class);
+            .selectFrom(ACCOUNTS)
+            .where(AccountsTable.ID.eq(id))
+            .fetchOneInto(AccountsDao.class);
     }
 
     public static List<AccountsDao> selectFromAccountsByCustomerId(long customerId) {
         return PG_DSL
-                .selectFrom(ACCOUNTS)
-                .where(AccountsTable.CUSTOMER_ID.eq(customerId))
-                .fetchInto(AccountsDao.class);
+            .selectFrom(ACCOUNTS)
+            .where(AccountsTable.CUSTOMER_ID.eq(customerId))
+            .fetchInto(AccountsDao.class);
     }
 }

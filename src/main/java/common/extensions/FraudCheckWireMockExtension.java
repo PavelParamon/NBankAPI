@@ -8,17 +8,23 @@ import common.annotations.fraud.FraudCheckMock;
 import common.annotations.fraud.FraudCheckResponseMock;
 import common.annotations.fraud.FraudCheckSettingsMock;
 import io.restassured.http.ContentType;
-import org.junit.jupiter.api.extension.*;
+import org.junit.jupiter.api.extension.AfterEachCallback;
+import org.junit.jupiter.api.extension.BeforeEachCallback;
+import org.junit.jupiter.api.extension.ExtensionContext;
+import org.junit.jupiter.api.extension.ParameterContext;
+import org.junit.jupiter.api.extension.ParameterResolver;
 
 import java.lang.reflect.Method;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-import static com.github.tomakehurst.wiremock.client.WireMock.*;
+import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
+import static com.github.tomakehurst.wiremock.client.WireMock.post;
+import static com.github.tomakehurst.wiremock.client.WireMock.urlPathMatching;
 import static org.apache.http.HttpHeaders.CONTENT_TYPE;
 
 public class FraudCheckWireMockExtension
-        implements BeforeEachCallback, AfterEachCallback, ParameterResolver {
+    implements BeforeEachCallback, AfterEachCallback, ParameterResolver {
 
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
@@ -26,16 +32,16 @@ public class FraudCheckWireMockExtension
 
     @Override
     public boolean supportsParameter(
-            ParameterContext parameterContext,
-            ExtensionContext extensionContext) {
+        ParameterContext parameterContext,
+        ExtensionContext extensionContext) {
 
         return parameterContext.getParameter().getType() == FraudCheckResponseMock.class;
     }
 
     @Override
     public Object resolveParameter(
-            ParameterContext parameterContext,
-            ExtensionContext extensionContext) {
+        ParameterContext parameterContext,
+        ExtensionContext extensionContext) {
 
         return getMockConfig(extensionContext).response();
     }
@@ -57,28 +63,28 @@ public class FraudCheckWireMockExtension
 
     private FraudCheckMock getMockConfig(ExtensionContext context) {
         return context.getTestMethod()
-                .map(method -> method.getAnnotation(FraudCheckMock.class))
-                .orElseGet(() -> context.getTestClass()
-                        .map(clazz -> clazz.getAnnotation(FraudCheckMock.class))
-                        .orElseThrow(() -> new IllegalStateException(
-                                "@FraudCheckMock not found")));
+                      .map(method -> method.getAnnotation(FraudCheckMock.class))
+                      .orElseGet(() -> context.getTestClass()
+                                              .map(clazz -> clazz.getAnnotation(FraudCheckMock.class))
+                                              .orElseThrow(() -> new IllegalStateException(
+                                                  "@FraudCheckMock not found")));
     }
 
     private void setupWireMock(FraudCheckSettingsMock settings, FraudCheckResponseMock response) {
 
         wireMockServer = new WireMockServer(
-                WireMockConfiguration.wireMockConfig()
-                        .port(settings.port()));
+            WireMockConfiguration.wireMockConfig()
+                                 .port(settings.port()));
 
         wireMockServer.start();
 
         String responseBody = createResponseBody(response);
 
         wireMockServer.stubFor(post(urlPathMatching(settings.endpoint()))
-                .willReturn(aResponse()
-                        .withStatus(settings.httpStatus())
-                        .withHeader(CONTENT_TYPE, ContentType.JSON.toString())
-                        .withBody(responseBody)));
+                                   .willReturn(aResponse()
+                                                   .withStatus(settings.httpStatus())
+                                                   .withHeader(CONTENT_TYPE, ContentType.JSON.toString())
+                                                   .withBody(responseBody)));
     }
 
     private String createResponseBody(FraudCheckResponseMock config) {
@@ -89,7 +95,7 @@ public class FraudCheckWireMockExtension
                 response.put(method.getName(), method.invoke(config));
             } catch (ReflectiveOperationException e) {
                 throw new RuntimeException(
-                        "Failed to read FraudCheckResponseMock", e);
+                    "Failed to read FraudCheckResponseMock", e);
             }
         }
 
@@ -97,7 +103,7 @@ public class FraudCheckWireMockExtension
             return OBJECT_MAPPER.writeValueAsString(response);
         } catch (JsonProcessingException e) {
             throw new RuntimeException(
-                    "Failed to create Fraud Check response", e);
+                "Failed to create Fraud Check response", e);
         }
     }
 }

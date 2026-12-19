@@ -23,9 +23,9 @@ public class LoginUserTest extends BaseUITest {
         CreateUserRequest admin = getAdminUser();
 
         new LoginPage().open()
-                .login(admin.getUsername(), admin.getPassword())
-                .getPage(AdminPanel.class)
-                .getAdminPanelText().shouldBe(Condition.visible);
+                       .login(admin.getUsername(), admin.getPassword())
+                       .getPage(AdminPanel.class)
+                       .getAdminPanelText().shouldBe(Condition.visible);
     }
 
     @Test
@@ -34,8 +34,10 @@ public class LoginUserTest extends BaseUITest {
         createUser(user);
 
         new LoginPage().open()
-                .login(user.getUsername(), user.getPassword())
-                .getPage(UserDashboard.class)
-                .getWelcomeText().shouldBe(Condition.visible).shouldHave(Condition.text(WELCOME_TEXT.formatted(Config.getProperty("user.name.default"))));
+                       .login(user.getUsername(), user.getPassword())
+                       .getPage(UserDashboard.class)
+                       .getWelcomeText()
+                       .shouldBe(Condition.visible)
+                       .shouldHave(Condition.text(WELCOME_TEXT.formatted(Config.getProperty("user.name.default"))));
     }
 }

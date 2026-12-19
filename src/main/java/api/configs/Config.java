@@ -10,9 +10,11 @@ public class Config {
 
     private Config() {
         String env = System.getProperty("env", "local");
-        try (InputStream inputStream = getClass().getClassLoader().getResourceAsStream("config-%s.properties".formatted(env))) {
-            if (inputStream == null)
+        try (InputStream inputStream = getClass().getClassLoader()
+                                                 .getResourceAsStream("config-%s.properties".formatted(env))) {
+            if (inputStream == null) {
                 throw new RuntimeException("config-%s.properties not found in resources".formatted(env));
+            }
             properties.load(inputStream);
         } catch (IOException ex) {
             throw new RuntimeException("Fail to load config-%s.properties".formatted(env) + "\n" + ex.getMessage());

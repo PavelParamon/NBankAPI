@@ -15,7 +15,7 @@ public class CustomersTable {
     public static final Field<String> NAME = field("name", String.class);
     public static final Field<String> ROLE = field("role", String.class);
     public static final Field<java.sql.Timestamp> CREATED_AT =
-            field("created_at", java.sql.Timestamp.class);
+        field("created_at", java.sql.Timestamp.class);
     public static final Field<java.sql.Timestamp> UPDATED_AT =
-            field("updated_at", java.sql.Timestamp.class);
+        field("updated_at", java.sql.Timestamp.class);
 }

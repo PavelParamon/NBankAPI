@@ -11,7 +11,7 @@ import static api.utils.db.DataBase.PG;
 public abstract class DataBaseUtils {
     public static final DefaultDSLContext PG_DSL = getPgDSL(PG);
 
-    private static DefaultDSLContext getPgDSL(DataBase dataBase){
+    private static DefaultDSLContext getPgDSL(DataBase dataBase) {
         PGSimpleDataSource pgSimpleDataSource = new PGSimpleDataSource();
         pgSimpleDataSource.setURL(dataBase.getDatabase());
         pgSimpleDataSource.setUser(dataBase.getUsername());

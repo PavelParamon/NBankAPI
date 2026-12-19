@@ -11,7 +11,9 @@ import org.junit.jupiter.api.extension.ExtensionContext;
 import java.util.LinkedList;
 import java.util.List;
 
-import static api.steps.api.AdminSteps.*;
+import static api.steps.api.AdminSteps.createUser;
+import static api.steps.api.AdminSteps.deleteUsersById;
+import static api.steps.api.AdminSteps.getAllUsers;
 import static common.storage.UserContext.clearToken;
 
 public class UserSessionExtension implements BeforeEachCallback, AfterEachCallback {
@@ -38,10 +40,12 @@ public class UserSessionExtension implements BeforeEachCallback, AfterEachCallba
             for (int i = 1; i <= annotation.countUsers(); i++) {
                 int finalI = i;
                 deleteUsersById(getAllUsers().stream()
-                        .filter(profileModel -> profileModel.getUsername().equals(UserContext.getUser(finalI).getUsername()))
-                        .findFirst()
-                        .orElseThrow()
-                        .getId());
+                                             .filter(profileModel ->
+                                                         profileModel.getUsername()
+                                                                     .equals(UserContext.getUser(finalI).getUsername()))
+                                             .findFirst()
+                                             .orElseThrow()
+                                             .getId());
             }
             clearToken();
         }

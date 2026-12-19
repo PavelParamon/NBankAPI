@@ -1,7 +1,11 @@
 package api.requests.endpoints;
 
 import api.dto.BaseModel;
-import api.dto.account.*;
+import api.dto.account.AccountModel;
+import api.dto.account.DepositRequest;
+import api.dto.account.TransactionModel;
+import api.dto.account.TransferModelRequest;
+import api.dto.account.TransferModelResponse;
 import api.dto.account.customer.ProfileModel;
 import api.dto.account.customer.ProfileUpdateRequest;
 import api.dto.account.customer.ProfileUpdateResponse;
@@ -38,8 +42,12 @@ public enum Endpoints {
     }),
     TRANSFER("/accounts/transfer", TransferModelRequest.class, new TypeRef<TransferModelResponse>() {
     }),
-    TRANSFER_WITH_FRAUD("/accounts/transfer-with-fraud-check", TransferModelRequest.class, new TypeRef<TransferModelFraudResponse>() {
-    }),
+    TRANSFER_WITH_FRAUD(
+        "/accounts/transfer-with-fraud-check",
+        TransferModelRequest.class,
+        new TypeRef<TransferModelFraudResponse>() {
+        }
+    ),
     TRANSACTIONS("/accounts/{id}/transactions", null, new TypeRef<List<TransactionModel>>() {
     }),
     GET_PROFILE("/customer/profile", null, new TypeRef<ProfileModel>() {

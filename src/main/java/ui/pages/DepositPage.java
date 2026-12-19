@@ -16,16 +16,16 @@ public class DepositPage extends BasePage<DepositPage> {
         return "/deposit";
     }
 
-    public DepositPage depositMoney(String accountNumber, String deposit){
+    public DepositPage depositMoney(String accountNumber, String deposit) {
         selectAccount.selectOptionContainingText(accountNumber);
         balanceInput.setValue(deposit);
         depositBtn.click();
         return this;
     }
 
-    public DepositPage verifyBalanceOnAccount(String accountNumber, String deposit){
+    public DepositPage verifyBalanceOnAccount(String accountNumber, String deposit) {
         selectAccount.getOptions().findBy(Condition.text(accountNumber))
-                .shouldHave(Condition.text(deposit));
+                     .shouldHave(Condition.text(deposit));
         return this;
     }
 }

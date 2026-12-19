@@ -38,7 +38,8 @@ public class UserDashboard extends BasePage<UserDashboard> {
     }
 
     public UserDashboard verifyWelcomeTextAsDefaultName() {
-        welcomeText.shouldBe(Condition.visible).shouldHave(Condition.text(WELCOME_TEXT.formatted(Config.getProperty("user.name.default"))));
+        welcomeText.shouldBe(Condition.visible)
+                   .shouldHave(Condition.text(WELCOME_TEXT.formatted(Config.getProperty("user.name.default"))));
         return new UserDashboard();
     }
 }

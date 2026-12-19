@@ -1,19 +1,20 @@
 package api.requests.requesters;
 
 import api.dto.BaseModel;
-import io.restassured.response.ValidatableResponse;
-import io.restassured.specification.RequestSpecification;
-import io.restassured.specification.ResponseSpecification;
 import api.requests.HttpRequest;
 import api.requests.endpoints.Endpoints;
 import api.requests.interfaces.CrudInterface;
+import io.restassured.response.ValidatableResponse;
+import io.restassured.specification.RequestSpecification;
+import io.restassured.specification.ResponseSpecification;
 
 import java.util.Map;
 
 public class CrudRequesterAsModel<T> extends HttpRequest implements CrudInterface {
     CrudRequesterAsResponse crudRequester;
 
-    public CrudRequesterAsModel(Endpoints endpoint, RequestSpecification requestSpecification, ResponseSpecification responseSpecification) {
+    public CrudRequesterAsModel(Endpoints endpoint, RequestSpecification requestSpecification,
+                                ResponseSpecification responseSpecification) {
         super(endpoint, requestSpecification, responseSpecification);
         crudRequester = new CrudRequesterAsResponse(endpoint, requestSpecification, responseSpecification);
     }

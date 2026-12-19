@@ -7,31 +7,31 @@ import java.util.List;
 public class ModelComparator {
 
     public static <A, E> ComparisonResult compareFields(
-            A actual,
-            E expected,
-            List<ModelComparisonConfigLoader.FieldMapping> fieldMappings
+        A actual,
+        E expected,
+        List<ModelComparisonConfigLoader.FieldMapping> fieldMappings
     ) {
         List<Mismatch> mismatches = new ArrayList<>();
 
         for (var mapping : fieldMappings) {
 
             Object actualValue = getFieldValue(
-                    actual,
-                    mapping.getActualField()
+                actual,
+                mapping.getActualField()
             );
 
             Object expectedValue = null;
 
             if (!mapping.getOperator().isUnary()) {
                 expectedValue = getFieldValue(
-                        expected,
-                        mapping.getExpectedField()
+                    expected,
+                    mapping.getExpectedField()
                 );
             }
 
             boolean matches = mapping.getOperator().compare(
-                    actualValue,
-                    expectedValue
+                actualValue,
+                expectedValue
             );
 
             if (!matches) {
@@ -39,17 +39,17 @@ public class ModelComparator {
 
                 if (!mapping.getOperator().isUnary()) {
                     fieldName += " " + mapping.getOperator()
-                            + " " + mapping.getExpectedField();
+                        + " " + mapping.getExpectedField();
                 } else {
                     fieldName += " " + mapping.getOperator();
                 }
 
                 mismatches.add(new Mismatch(
-                        fieldName,
-                        mapping.getOperator().isUnary()
-                                ? mapping.getOperator().name()
-                                : expectedValue,
-                        actualValue
+                    fieldName,
+                    mapping.getOperator().isUnary()
+                        ? mapping.getOperator().name()
+                        : expectedValue,
+                    actualValue
                 ));
             }
         }
@@ -96,8 +96,8 @@ public class ModelComparator {
             StringBuilder sb = new StringBuilder("Mismatched fields:\n");
             for (Mismatch m : mismatches) {
                 sb.append("- ").append(m.fieldName)
-                        .append(": expected=").append(m.expected)
-                        .append(", actual=").append(m.actual).append("\n");
+                  .append(": expected=").append(m.expected)
+                  .append(", actual=").append(m.actual).append("\n");
             }
             return sb.toString();
         }

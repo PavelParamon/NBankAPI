@@ -23,15 +23,17 @@ import static api.specs.ResponseSpecs.notFoundSpec;
 import static api.steps.api.AdminSteps.createUser;
 import static api.steps.api.AdminSteps.deleteUsersById;
 import static api.steps.db.CustomersSteps.selectFromCustomersById;
-import static api.utils.db.tables.CustomersTable.CUSTOMERS;
-import static common.CommonAssert.*;
-import static common.storage.UserContext.clearToken;
 import static api.utils.constants.ErrorConstants.USER_DELETED_SUCCESSFULLY;
 import static api.utils.constants.ErrorConstants.USER_NOT_FOUND;
+import static api.utils.db.tables.CustomersTable.CUSTOMERS;
+import static common.CommonAssert.assertIsNotNull;
+import static common.CommonAssert.assertIsNull;
+import static common.CommonAssert.assertResponseBodyIsEqual;
+import static common.storage.UserContext.clearToken;
 
 public class DeleteUserTest extends BaseTest {
     @AfterEach
-    void clearContext(){
+    void clearContext() {
         clearToken();
     }
 
@@ -54,13 +56,14 @@ public class DeleteUserTest extends BaseTest {
     }
 
     @CsvSource({
-            "99999999", "-1"
+        "99999999", "-1"
     })
     @ParameterizedTest
     public void deleteNotExistsUserTest(String userId) {
         final String PARAM_FOR_DELETE_USER = "id";
-        new CrudRequesterAsResponse(DELETE_USER, adminSpec(), notFoundSpec(USER_NOT_FOUND.getMessage().formatted(userId)))
-                .delete(Map.of(PARAM_FOR_DELETE_USER, userId));
+        new CrudRequesterAsResponse(DELETE_USER, adminSpec(),
+                                    notFoundSpec(USER_NOT_FOUND.getMessage().formatted(userId)))
+            .delete(Map.of(PARAM_FOR_DELETE_USER, userId));
 
         CustomersDao customersDB = selectFromCustomersById(Long.parseLong(userId));
         assertIsNull(CHECK_RECORD_NOT_EXIST.formatted(CUSTOMERS), customersDB);
