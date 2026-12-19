@@ -74,7 +74,6 @@ echo ">>> Конфигурация Docker Compose корректна"
 REQUIRED_SERVICES=(
     backend
     frontend
-    nginx
     selenoid
     selenoid-ui
     postgres
@@ -249,16 +248,16 @@ echo "Все обязательные ENV-переменные найдены в
 echo ">>> Тесты запущены"
 
 # Запускаем контейнер с тестами в сети тестового окружения
-MSYS_NO_PATHCONV=1 docker run --rm --network host \
+MSYS_NO_PATHCONV=1 docker run --rm --network nbank-network \
     -v "$TEST_OUTPUT_DIR/logs":/app/logs \
     -v "$TEST_OUTPUT_DIR/results":/app/target/surefire-reports \
     -v "$TEST_OUTPUT_DIR/report":/app/target/reports \
     -e TEST_PROFILE="$TEST_PROFILE" \
-    -e APIBASEURL=http://localhost:4111 \
-    -e UIBASEURL=http://172.18.0.1:3000 \
-    -e DB_POSTGRESQL_URL=jdbc:postgresql://localhost:5433/nbank \
-    -e SELENOID_URL=http://localhost:4444/wd/hub \
-    -e SELENOID_UI_URL=http://localhost:8080 \
+    -e APIBASEURL=http://backend:4111 \
+    -e UIBASEURL=http://frontend \
+    -e DB_POSTGRESQL_URL=jdbc:postgresql://postgres:5432/nbank \
+    -e SELENOID_URL=http://selenoid:4444/wd/hub \
+    -e SELENOID_UI_URL=http://selenoid-ui:8080 \
     "$IMAGE_NAME"
 
 

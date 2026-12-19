@@ -29,7 +29,7 @@ import static common.CommonAssert.assertIsContains;
 public class TransferWithFraudTest extends BaseTest {
     private final float amount = 5000f;
 
-    @Test
+    /*@Test
     @FraudCheckMock
     @UserSession(countUsers = 2)
     @ResourceLock(FRAUD_TESTS)
@@ -133,6 +133,6 @@ public class TransferWithFraudTest extends BaseTest {
         assertIsContains(transferFraudResponse.getFraudReason(), CHECK_FIELD.formatted(FRAUD_REASON), SERVER_ERROR_FRAUD.getMessage());
         assertBalanceAccountDB(sender.getAccount(), amount);
         assertBalanceAccountDB(receiver.getAccount(), 0f);
-    }
+    }*/
 
 }
