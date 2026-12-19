@@ -13,6 +13,5 @@ public class UserBadge extends BaseElement {
         String[] userInfo = element.getText().split("\n");
         username = userInfo[0];
         role = userInfo[1];
-
     }
 }
