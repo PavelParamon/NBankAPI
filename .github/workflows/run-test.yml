@@ -3,7 +3,8 @@ name: Run tests
 # триггер
 on:
   push:
-  workflow_dispatch:
+    paths:
+      - 'src/**'
 
 jobs: # аналог этапов
   run-tests:
