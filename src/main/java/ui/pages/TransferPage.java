@@ -7,6 +7,7 @@ import ui.elements.TransactionElement;
 
 import java.util.List;
 
+import static com.codeborne.selenide.CollectionCondition.sizeGreaterThan;
 import static com.codeborne.selenide.Selenide.$;
 
 public class TransferPage extends BasePage<TransferPage> {
@@ -43,7 +44,7 @@ public class TransferPage extends BasePage<TransferPage> {
     }
 
     public List<TransactionElement> getAllTransaction() {
-        ElementsCollection elementsCollection = $(Selectors.byXpath("//*[contains(text(), 'Matching Transactions')]/following-sibling::ul")).findAll("li");
+        ElementsCollection elementsCollection = $(Selectors.byXpath("//*[contains(text(), 'Matching Transactions')]/following-sibling::ul")).findAll("li").shouldBe(sizeGreaterThan(0));
         return generatePageElement(elementsCollection, TransactionElement::new);
     }
 

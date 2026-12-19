@@ -158,7 +158,7 @@ public class TransferTest extends BaseUITest {
 
         transferAmountToAccount(user, transferModelRequest);
 
-        /*new TransferPage().open()
+        new TransferPage().open()
                 .clickTransferAgain()
                 .getAllTransaction().stream().filter(transactionElement -> transactionElement.getTransactionType().equals(TRANSFER_IN.toString())).findFirst().orElseThrow()
                 .clickRepeatBtn()
@@ -166,33 +166,7 @@ public class TransferTest extends BaseUITest {
                 .checkAlertMessageAndAccept(REPEAT_TRANSFER_SUCCESSFULLY.getMessage().formatted(deposit, idFirstAccount, idSecondAccount))
                 .getPage(DepositPage.class).open()
                 .verifyBalanceOnAccount(accountNumberFirst, "0")
-                .verifyBalanceOnAccount(accountNumberSecond, String.valueOf(parseFloat(deposit) * 2));*/
-
-        TransferPage transferPage = new TransferPage()
-                .open()
-                .clickTransferAgain();
-
-        Selenide.sleep(10000);
-        List<TransactionElement> transactions = transferPage.getAllTransaction();
-
-
-        System.out.println("TRANSACTIONS COUNT: " + transactions.size());
-
-        transactions.forEach(transaction ->
-                System.out.println("TRANSACTION TYPE: " + transaction.getTransactionType())
-        );
-
-        TransactionElement transaction = transactions.stream()
-                .filter(t -> TRANSFER_IN.toString().equals(t.getTransactionType()))
-                .findFirst()
-                .orElseThrow(() -> new AssertionError(
-                        "TRANSFER_IN transaction not found. Available types: " +
-                                transactions.stream()
-                                        .map(TransactionElement::getTransactionType)
-                                        .toList()
-                ));
-
-        transaction.clickRepeatBtn();
+                .verifyBalanceOnAccount(accountNumberSecond, String.valueOf(parseFloat(deposit) * 2));
 
         List<AccountModel> accounts = getAllAccounts(user);
         accountFirst = accounts.stream()
