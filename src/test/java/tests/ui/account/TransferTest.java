@@ -159,7 +159,7 @@ public class TransferTest extends BaseUITest {
 
         new TransferPage().open()
                 .clickTransferAgain()
-                .getAllTransaction().stream().filter(transactionElement -> transactionElement.getTransactionType().equals(TRANSFER_IN.toString())).findFirst().orElseThrow()
+                .getAllTransaction().stream().peek(transactionElement -> System.out.println(transactionElement.getTransactionType())).filter(transactionElement -> transactionElement.getTransactionType().equals(TRANSFER_IN.toString())).findFirst().orElseThrow()
                 .clickRepeatBtn()
                 .repeatTransfer(accountNumberFirst)
                 .checkAlertMessageAndAccept(REPEAT_TRANSFER_SUCCESSFULLY.getMessage().formatted(deposit, idFirstAccount, idSecondAccount))
