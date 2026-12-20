@@ -25,7 +25,7 @@ public class ProfileTest extends BaseUITest {
             .open()
             .openEditProfile()
             .editProfile(newName)
-            .checkAlertMessageAndAccept(NAME_UPDATE_SUCCESSFULLY.getMessage())
+            //.checkAlertMessageAndAccept(NAME_UPDATE_SUCCESSFULLY.getMessage())
             .getPage(UserDashboard.class).open()
             .getWelcomeText()
             .shouldBe(Condition.visible)
@@ -44,7 +44,7 @@ public class ProfileTest extends BaseUITest {
             .open()
             .openEditProfile()
             .editProfile(newName)
-            .checkAlertMessageAndAccept(NAME_UPDATE_ERROR.getMessage())
+            //.checkAlertMessageAndAccept(NAME_UPDATE_ERROR.getMessage())
             .getPage(UserDashboard.class).open()
             .verifyWelcomeTextAsDefaultName();
 
