@@ -12,6 +12,8 @@ import static api.assertions.ConstantsAsserts.CHECK_FIELD;
 import static api.assertions.ConstantsAsserts.NAME;
 import static api.steps.api.CustomerSteps.getProfile;
 import static common.CommonAssert.assertIsEqualTo;
+import static ui.pages.AlertMessage.NAME_UPDATE_ERROR;
+import static ui.pages.AlertMessage.NAME_UPDATE_SUCCESSFULLY;
 import static ui.pages.UserDashboard.WELCOME_TEXT;
 
 public class ProfileTest extends BaseUITest {
@@ -23,7 +25,7 @@ public class ProfileTest extends BaseUITest {
             .open()
             .openEditProfile()
             .editProfile(newName)
-            //.checkAlertMessageAndAccept(NAME_UPDATE_SUCCESSFULLY.getMessage())
+            .checkAlertMessageAndAccept(NAME_UPDATE_SUCCESSFULLY.getMessage())
             .getPage(UserDashboard.class).open()
             .getWelcomeText()
             .shouldBe(Condition.visible)
@@ -42,7 +44,7 @@ public class ProfileTest extends BaseUITest {
             .open()
             .openEditProfile()
             .editProfile(newName)
-            //.checkAlertMessageAndAccept(NAME_UPDATE_ERROR.getMessage())
+            .checkAlertMessageAndAccept(NAME_UPDATE_ERROR.getMessage())
             .getPage(UserDashboard.class).open()
             .verifyWelcomeTextAsDefaultName();
 
