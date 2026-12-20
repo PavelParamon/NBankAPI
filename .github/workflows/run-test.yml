@@ -57,9 +57,9 @@ jobs:
             -s swagger.json \
             -i target/swagger-coverage-output
 
-          mkdir -p allure-history/test-report/${{ github.run_number }}/swagger-coverage
+          sudo mkdir -p allure-history/test-report/${{ github.run_number }}/swagger-coverage
 
-          cp swagger-coverage-report.html \
+          sudo cp swagger-coverage-report.html \
             allure-history/test-report/${{ github.run_number }}/swagger-coverage/
 
       - name: Prepare reports for publishing
