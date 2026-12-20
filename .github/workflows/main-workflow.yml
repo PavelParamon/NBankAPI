@@ -80,6 +80,7 @@ jobs:
             swagger-coverage-report.html
           if-no-files-found: warn
 
+
   publish-reports:
     name: Publish Reports
     needs: run-tests
