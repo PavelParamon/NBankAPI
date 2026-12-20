@@ -3,7 +3,6 @@ package api.specs;
 import api.configs.Config;
 import api.dto.admin.CreateUserResponse;
 import com.github.viclovsky.swagger.coverage.FileSystemOutputWriter;
-import com.github.viclovsky.swagger.coverage.SwaggerCoverageRestAssured;
 import com.github.viclovsky.swagger.coverage.SwaggerCoverageV3RestAssured;
 import common.storage.UserContext;
 import io.qameta.allure.restassured.AllureRestAssured;
