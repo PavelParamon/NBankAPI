@@ -2,8 +2,6 @@ name: Run tests and publish image
 
 on:
   push:
-    paths:
-      - 'src/**'
   workflow_dispatch:
 
 env:
@@ -36,7 +34,7 @@ jobs:
         run: bash run-tests-with-docker-compose.sh
 
       - name: Load test report history
-        uses: actions/checkout@v4
+        uses: actions/checkout@v2
         if: always()
         with:
          ref: gh-pages
