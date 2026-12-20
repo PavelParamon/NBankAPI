@@ -48,21 +48,6 @@ jobs:
           allure_results: target/allure-results
           allure_history: allure-history
 
-      - name: Inspect Swagger CLI
-        if: always()
-        run: |
-          echo "Current directory:"
-          pwd
-
-          echo "Root files:"
-          ls -la
-
-          echo "Swagger CLI directory:"
-          ls -la .swagger-coverage-commandline || true
-
-          echo "Find executable:"
-          find . -iname '*swagger*coverage*' -type f
-
       - name: Run Swagger coverage
         if: always()
         run: |
@@ -70,7 +55,7 @@ jobs:
             -s swagger.json \
             -i target/swagger-coverage-output
           mkdir -p allure-history/test-report/${{ github.run_number }}/swagger-coverage
-          cp swagger-coverage-report.html \
+          sudo cp swagger-coverage-report.html \
             allure-history/test-report/${{ github.run_number }}/swagger-coverage/
 
       - name: Prepare reports for publishing
@@ -79,7 +64,7 @@ jobs:
           # Добавляем Allure текущего запуска
           mkdir -p allure-history/test-report/${{ github.run_number }}/allure-report
           
-          cp -a allure-history/${{ github.run_number }}/. \
+          sudo cp -a allure-history/${{ github.run_number }}/. \
             allure-history/test-report/${{ github.run_number }}/allure-report/    
 
       - name: Publish test report
