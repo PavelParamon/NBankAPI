@@ -35,6 +35,56 @@ jobs:
         working-directory: infra/docker_compose
         run: bash run-tests-with-docker-compose.sh
 
+      - name: Load test report history
+        uses: actions/checkout@v4
+        if: always()
+        with:
+         ref: gh-pages
+         path: gh-pages
+
+      - name: Build test report
+        uses: simple-elf/allure-report-action@v1.7
+        if: always()
+        with:
+          gh_pages: gh-pages
+          allure_results: target/allure-results
+          allure_history: allure-history
+
+      - name: Inspect Allure output
+        if: always()
+        run: |
+          echo "Allure history structure:"
+          find allure-history -maxdepth 4 -type d
+          echo "Files:"
+          find allure-history -maxdepth 4 -type f | head -100
+
+      - name: Run Swagger coverage
+        if: always()
+        run: |
+          ./.swagger-coverage-commandline/swagger-coverage-commandline \
+            -s swagger.json \
+            -i target/swagger-coverage-output
+          mkdir -p allure-history/test-report/${{ github.run_number }}/swagger-coverage
+          cp swagger-coverage-report.html \
+            allure-history/test-report/${{ github.run_number }}/swagger-coverage/
+
+      - name: Prepare reports for publishing
+        if: always()
+        run: |
+          # Добавляем Allure текущего запуска
+          mkdir -p allure-history/test-report/${{ github.run_number }}/allure-report
+          
+          cp -a allure-history/${{ github.run_number }}/. \
+            allure-history/test-report/${{ github.run_number }}/allure-report/    
+
+      - name: Publish test report
+        uses: peaceiris/actions-gh-pages@v3
+        if: always()
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: allure-history
+
       - name: Login to Docker Hub
         uses: docker/login-action@v3
         with:
