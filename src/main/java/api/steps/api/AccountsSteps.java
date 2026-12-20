@@ -66,6 +66,6 @@ public class AccountsSteps {
 
     public static List<TransactionModel> getAllTransactions(CreateUserResponse user, long idAccount) {
         return new CrudRequesterAsModel<List<TransactionModel>>(TRANSACTIONS, userSpec(user), successSpec())
-            .get(Map.of("id", String.valueOf(idAccount)));
+            .get(Map.of("accountId", String.valueOf(idAccount)));
     }
 }

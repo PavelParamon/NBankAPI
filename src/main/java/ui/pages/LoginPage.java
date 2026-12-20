@@ -2,6 +2,7 @@ package ui.pages;
 
 import com.codeborne.selenide.Selectors;
 import com.codeborne.selenide.SelenideElement;
+import io.qameta.allure.Step;
 
 import static com.codeborne.selenide.Selenide.$;
 
@@ -13,6 +14,7 @@ public class LoginPage extends BasePage<LoginPage> {
         return "/login";
     }
 
+    @Step("UI: Выполнить логин username: {0}")
     public LoginPage login(String userName, String password) {
         userInput.setValue(userName);
         passwordInput.setValue(password);

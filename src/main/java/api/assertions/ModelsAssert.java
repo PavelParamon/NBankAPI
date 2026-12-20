@@ -2,6 +2,7 @@ package api.assertions;
 
 import api.assertions.comparsion.ModelComparator;
 import api.assertions.comparsion.ModelComparisonConfigLoader;
+import io.qameta.allure.Step;
 import org.assertj.core.api.AbstractAssert;
 
 public class ModelsAssert extends AbstractAssert<ModelsAssert, Object> {
@@ -15,6 +16,7 @@ public class ModelsAssert extends AbstractAssert<ModelsAssert, Object> {
         this.response = response;
     }
 
+    @Step("Валидация двух моделей на эквивалентность")
     public static ModelsAssert assertThatModels(Object request, Object response) {
         return new ModelsAssert(request, response);
     }

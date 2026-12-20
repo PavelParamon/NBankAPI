@@ -6,6 +6,7 @@ import api.dto.account.customer.ProfileUpdateRequest;
 import api.dto.account.customer.ProfileUpdateResponse;
 import api.dto.admin.CreateUserResponse;
 import api.requests.requesters.CrudRequesterAsModel;
+import io.qameta.allure.Step;
 
 import java.util.List;
 
@@ -38,6 +39,7 @@ public abstract class CustomerSteps {
             .update(profileUpdateRequest);
     }
 
+    @Step("Ожидание создания аккаунта у пользователя")
     public static AccountModel waitForAccount(CreateUserResponse user) {
         return await()
             .pollInSameThread()

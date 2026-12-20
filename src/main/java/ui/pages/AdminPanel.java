@@ -5,6 +5,7 @@ import com.codeborne.selenide.Condition;
 import com.codeborne.selenide.ElementsCollection;
 import com.codeborne.selenide.Selectors;
 import com.codeborne.selenide.SelenideElement;
+import io.qameta.allure.Step;
 import lombok.Getter;
 import ui.elements.UserBadge;
 
@@ -22,6 +23,7 @@ public class AdminPanel extends BasePage<AdminPanel> {
         return "/admin";
     }
 
+    @Step("UI: Создать нового пользователя")
     public AdminPanel createNewUser(CreateUserRequest newUser) {
         userInput.setValue(newUser.getUsername());
         passwordInput.setValue(newUser.getPassword());
@@ -35,6 +37,7 @@ public class AdminPanel extends BasePage<AdminPanel> {
             .findAll("li");
     }
 
+    @Step("UI: Проверка отображения пользователя: {0}")
     public AdminPanel checkUserIsDisplayed(String username) {
         getUserElements()
             .findBy(Condition.text(username))
@@ -43,6 +46,7 @@ public class AdminPanel extends BasePage<AdminPanel> {
         return this;
     }
 
+    @Step("UI: Получить всех пользователей на странице")
     public List<UserBadge> getAllUsers() {
         return generatePageElement(getUserElements(), UserBadge::new);
     }

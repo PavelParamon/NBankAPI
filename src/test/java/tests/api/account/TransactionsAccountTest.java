@@ -32,7 +32,7 @@ import static api.steps.api.AccountsSteps.transferAmountToAccount;
 import static api.utils.constants.ErrorConstants.DO_NOT_HAVE_PERMISSION;
 
 public class TransactionsAccountTest extends BaseTest {
-    private static final String PARAM_GET_TRANSACTION = "id";
+    private static final String PARAM_GET_TRANSACTION = "accountId";
 
     @Test
     @UserSession

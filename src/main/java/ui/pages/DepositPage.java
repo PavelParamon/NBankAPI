@@ -3,6 +3,7 @@ package ui.pages;
 import com.codeborne.selenide.Condition;
 import com.codeborne.selenide.Selectors;
 import com.codeborne.selenide.SelenideElement;
+import io.qameta.allure.Step;
 
 import static com.codeborne.selenide.Selenide.$;
 
@@ -16,6 +17,7 @@ public class DepositPage extends BasePage<DepositPage> {
         return "/deposit";
     }
 
+    @Step("UI: Выполнить депозит: {1} на accountNumber: {0}")
     public DepositPage depositMoney(String accountNumber, String deposit) {
         selectAccount.selectOptionContainingText(accountNumber);
         balanceInput.setValue(deposit);
@@ -23,6 +25,7 @@ public class DepositPage extends BasePage<DepositPage> {
         return this;
     }
 
+    @Step("UI: Проверить депозит: {1} на accountNumber: {0}")
     public DepositPage verifyBalanceOnAccount(String accountNumber, String deposit) {
         selectAccount.getOptions().findBy(Condition.text(accountNumber))
                      .shouldHave(Condition.text(deposit));

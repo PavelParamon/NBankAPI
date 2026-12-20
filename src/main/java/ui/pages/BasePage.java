@@ -7,6 +7,7 @@ import com.codeborne.selenide.Selectors;
 import com.codeborne.selenide.Selenide;
 import com.codeborne.selenide.SelenideElement;
 import common.storage.UserContext;
+import io.qameta.allure.Step;
 import org.openqa.selenium.Alert;
 import ui.elements.BaseElement;
 
@@ -52,6 +53,7 @@ public abstract class BasePage<T extends BasePage> {
         return Selenide.page(pageClass);
     }
 
+    @Step("UI: Проверка alert содержит message: {0}")
     public T checkAlertMessageAndAccept(String message) {
         Alert alert = switchTo().alert();
         assertIsContains(alert.getText(), "", message);

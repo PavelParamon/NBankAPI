@@ -4,6 +4,7 @@ import api.dto.admin.CreateUserRequest;
 import api.utils.RandomModelGenerator;
 import common.annotations.UserSession;
 import common.storage.UserContext;
+import io.qameta.allure.Step;
 import org.junit.jupiter.api.extension.AfterEachCallback;
 import org.junit.jupiter.api.extension.BeforeEachCallback;
 import org.junit.jupiter.api.extension.ExtensionContext;
@@ -18,6 +19,7 @@ import static common.storage.UserContext.clearToken;
 
 public class UserSessionExtension implements BeforeEachCallback, AfterEachCallback {
     @Override
+    @Step("Pre-step: Создание пользователей")
     public void beforeEach(ExtensionContext context) throws Exception {
         UserSession annotation = context.getRequiredTestMethod().getAnnotation(UserSession.class);
         if (annotation != null) {
@@ -34,6 +36,7 @@ public class UserSessionExtension implements BeforeEachCallback, AfterEachCallba
     }
 
     @Override
+    @Step("Post-step: Удаление пользователей")
     public void afterEach(ExtensionContext context) throws Exception {
         UserSession annotation = context.getRequiredTestMethod().getAnnotation(UserSession.class);
         if (annotation != null) {

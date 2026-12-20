@@ -7,6 +7,7 @@ import api.dto.account.TransferModelRequest;
 import api.dto.account.TransferModelResponse;
 import api.dto.account.expected.ExpectedAccount;
 import api.dto.account.expected.ExpectedTransaction;
+import io.qameta.allure.Step;
 
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
@@ -27,6 +28,7 @@ import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 public abstract class AccountAssert {
 
+    @Step("Валидация созданного пустого account")
     public static void assertCreatedAccount(AccountModel accountModel) {
         assertSoftly(
             softly -> {
@@ -46,6 +48,7 @@ public abstract class AccountAssert {
         );
     }
 
+    @Step("Валидация account")
     public static void assertAccount(AccountModel accountModel, ExpectedAccount expectedResult) {
         assertSoftly(
             softly -> {
@@ -66,6 +69,7 @@ public abstract class AccountAssert {
         );
     }
 
+    @Step("Валидация transaction")
     public static void assertTransactionAccount(TransactionModel transactionModel, ExpectedTransaction expectedResult) {
         assertSoftly(
             softly -> {
@@ -82,6 +86,7 @@ public abstract class AccountAssert {
         );
     }
 
+    @Step("Валидация transfer")
     public static void assertTransferToAccount(TransferModelRequest transferModelRequest,
                                                TransferModelResponse transferModelResponse) {
         assertSoftly(
@@ -92,6 +97,7 @@ public abstract class AccountAssert {
         );
     }
 
+    @Step("Валидация баланса на account через БД")
     public static void assertBalanceAccountDB(AccountModel account, float balance) {
         AccountsDao accountsDao = selectFromAccountsById(account.getId());
         assertIsNotNull(CHECK_RECORD_EXIST.formatted(ACCOUNTS), accountsDao);

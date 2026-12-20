@@ -48,7 +48,7 @@ public enum Endpoints {
         new TypeRef<TransferModelFraudResponse>() {
         }
     ),
-    TRANSACTIONS("/accounts/{id}/transactions", null, new TypeRef<List<TransactionModel>>() {
+    TRANSACTIONS("/accounts/{accountId}/transactions", null, new TypeRef<List<TransactionModel>>() {
     }),
     GET_PROFILE("/customer/profile", null, new TypeRef<ProfileModel>() {
     }),
