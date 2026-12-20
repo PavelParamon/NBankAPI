@@ -51,18 +51,22 @@ jobs:
       - name: Run Swagger coverage
         if: always()
         run: |
-          .swagger-coverage-commandline/bin/swagger-coverage-commandline \
+          chmod +x .swagger-coverage-commandline/bin/swagger-coverage-commandline
+
+          ./.swagger-coverage-commandline/bin/swagger-coverage-commandline \
             -s swagger.json \
             -i target/swagger-coverage-output
+
           mkdir -p allure-history/test-report/${{ github.run_number }}/swagger-coverage
-          sudo cp swagger-coverage-report.html \
+
+          cp swagger-coverage-report.html \
             allure-history/test-report/${{ github.run_number }}/swagger-coverage/
 
       - name: Prepare reports for publishing
         if: always()
         run: |
           # Добавляем Allure текущего запуска
-          mkdir -p allure-history/test-report/${{ github.run_number }}/allure-report
+          sudo mkdir -p allure-history/test-report/${{ github.run_number }}/allure-report
           
           sudo cp -a allure-history/${{ github.run_number }}/. \
             allure-history/test-report/${{ github.run_number }}/allure-report/    
