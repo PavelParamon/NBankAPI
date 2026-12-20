@@ -48,18 +48,25 @@ jobs:
           allure_results: target/allure-results
           allure_history: allure-history
 
-      - name: Inspect Allure output
+      - name: Inspect Swagger CLI
         if: always()
         run: |
-          echo "Allure history structure:"
-          find allure-history -maxdepth 4 -type d
-          echo "Files:"
-          find allure-history -maxdepth 4 -type f | head -100
+          echo "Current directory:"
+          pwd
+
+          echo "Root files:"
+          ls -la
+
+          echo "Swagger CLI directory:"
+          ls -la .swagger-coverage-commandline || true
+
+          echo "Find executable:"
+          find . -iname '*swagger*coverage*' -type f
 
       - name: Run Swagger coverage
         if: always()
         run: |
-          ./.swagger-coverage-commandline/swagger-coverage-commandline \
+          .swagger-coverage-commandline/swagger-coverage-commandline \
             -s swagger.json \
             -i target/swagger-coverage-output
           mkdir -p allure-history/test-report/${{ github.run_number }}/swagger-coverage
