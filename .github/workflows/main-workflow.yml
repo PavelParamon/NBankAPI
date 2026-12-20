@@ -110,16 +110,16 @@ jobs:
 
       - name: Prepare Swagger coverage report
         run: |
-          mkdir -p allure-history/test-report/${{ github.run_number }}/swagger-coverage
+          sudo mkdir -p allure-history/test-report/${{ github.run_number }}/swagger-coverage
 
-          cp swagger-coverage-report.html \
+          sudo cp swagger-coverage-report.html \
             allure-history/test-report/${{ github.run_number }}/swagger-coverage/
 
       - name: Prepare Allure report
         run: |
-          mkdir -p allure-history/test-report/${{ github.run_number }}/allure-report
+          sudo mkdir -p allure-history/test-report/${{ github.run_number }}/allure-report
 
-          cp -a allure-history/${{ github.run_number }}/. \
+          sudo cp -a allure-history/${{ github.run_number }}/. \
             allure-history/test-report/${{ github.run_number }}/allure-report/
 
       - name: Publish test report
