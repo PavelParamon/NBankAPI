@@ -21,7 +21,7 @@ public class ProfilePage extends BasePage<ProfilePage> {
         editInput.shouldBe(Condition.visible, Condition.enabled);
         editInput.click();
         editInput.clear();
-        editInput.setValue(newName);
+        editInput.sendKeys(newName);
         editInput.shouldHave(Condition.value(newName));
         saveBtn.click();
         return this;

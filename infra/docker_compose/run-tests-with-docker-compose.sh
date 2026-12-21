@@ -222,6 +222,10 @@ docker build -t "$IMAGE_NAME" "$PROJECT_DIR"
 # Подготовка директорий для результатов тестирования
 mkdir -p "$TEST_OUTPUT_DIR"/{logs,results,report}
 
+# Директории для Allure и Swagger Coverage
+mkdir -p "$PROJECT_DIR/target/allure-results"
+mkdir -p "$PROJECT_DIR/target/swagger-coverage-output"
+
 
 
 # ==================================================
@@ -252,6 +256,8 @@ MSYS_NO_PATHCONV=1 docker run --rm --network nbank-network \
     -v "$TEST_OUTPUT_DIR/logs":/app/logs \
     -v "$TEST_OUTPUT_DIR/results":/app/target/surefire-reports \
     -v "$TEST_OUTPUT_DIR/report":/app/target/reports \
+    -v "$PROJECT_DIR/target/allure-results":/app/target/allure-results \
+    -v "$PROJECT_DIR/target/swagger-coverage-output":/app/target/swagger-coverage-output \
     -e TEST_PROFILE="$TEST_PROFILE" \
     -e APIBASEURL=http://backend:4111 \
     -e UIBASEURL=http://frontend \
