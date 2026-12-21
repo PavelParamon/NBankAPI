@@ -36,12 +36,17 @@ USER root
 # mvn -DskipTests=true surfire-report:report
 # лог выводился не в консаль, а в файл
 # bash file
-CMD /bin/bash -c " \
-    mkdir -p /app/logs ; \
+CMD ["/bin/bash", "-c", "\
+    mkdir -p /app/logs; \
     { \
-    echo '>>> Running tests with profile: ${TEST_PROFILE}' ; \
-    mvn test -q -P ${TEST_PROFILE} ; \
-    \
-    echo '>>> Running surefire-report:report' ; \
-    mvn -DskipTests=true surefire-report:report ; \
-   } > /app/logs/run.log 2>&1"
+        echo '>>> Running tests with profile: ${TEST_PROFILE}'; \
+        mvn test -q -P ${TEST_PROFILE}; \
+    } > /app/logs/run.log 2>&1; \
+    TEST_EXIT_CODE=$?; \
+    { \
+        echo '>>> Running surefire-report:report'; \
+        mvn -DskipTests=true surefire-report:report; \
+    } >> /app/logs/run.log 2>&1; \
+    REPORT_EXIT_CODE=$?; \
+    if [ $TEST_EXIT_CODE -ne 0 ]; then exit $TEST_EXIT_CODE; fi; \
+    exit $REPORT_EXIT_CODE"]
